@@ -30,8 +30,6 @@ assets/images/      Images (placeholder SVGs until you add your own)
 - The hero name size (`--name-size` in `css/components.css`) is tuned to the
   width of "MURAD HUSEYNOV" in Bebas Neue; re-tune it if the name text changes.
 - Swap `project-placeholder.svg` for real project images.
-- Skill level badges: add `level--advanced` or `level--intermediate` to the
-  `.level` span to colour it.
 
 ## Running locally
 
