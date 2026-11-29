@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>About</title>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="css/components.css">
+  <script src="js/main.js"></script>
 </head>
 <body>
   <!-- ===== Shared navbar (keep identical on every page) ===== -->
@@ -24,19 +25,96 @@
   </header>
 
   <main class="container">
-    <section class="page-intro">
-      <h1>About</h1>
+    <section class="page-intro reveal">
+      <p class="eyebrow">About</p>
+      <h1 class="page-title">[WRITE: about page headline]</h1>
     </section>
 
-    <section class="about-grid">
-      <div class="about-photo">
-        <!-- Put your photo in assets/images/ and swap this div for an <img> -->
-        <div class="photo-placeholder">[ADD: photo]</div>
+    <section class="section" aria-labelledby="background-heading">
+      <div class="section-head reveal">
+        <h2 id="background-heading">Background</h2>
       </div>
-      <div class="about-text">
-        <p>[WRITE: bio]</p>
-        <h2>Skills</h2>
-        <p>[WRITE: skills]</p>
+      <div class="prose reveal">
+        <p>[WRITE: background paragraph 1]</p>
+        <p>[WRITE: background paragraph 2]</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="skills-heading">
+      <div class="section-head reveal">
+        <h2 id="skills-heading">Skills</h2>
+      </div>
+
+      <!-- Copy a .skill-card per skill group.
+           Badge: write "Advanced" and add class level--advanced,
+           or write "Intermediate" and add class level--intermediate. -->
+      <div class="skill-grid">
+        <article class="skill-card reveal">
+          <div class="skill-card-head">
+            <h3>[WRITE: skill group]</h3>
+            <span class="level">[WRITE: level]</span>
+          </div>
+          <ul class="skill-list">
+            <li>[WRITE: skill]</li>
+            <li>[WRITE: skill]</li>
+            <li>[WRITE: skill]</li>
+          </ul>
+        </article>
+        <article class="skill-card reveal">
+          <div class="skill-card-head">
+            <h3>[WRITE: skill group]</h3>
+            <span class="level">[WRITE: level]</span>
+          </div>
+          <ul class="skill-list">
+            <li>[WRITE: skill]</li>
+            <li>[WRITE: skill]</li>
+            <li>[WRITE: skill]</li>
+          </ul>
+        </article>
+        <article class="skill-card reveal">
+          <div class="skill-card-head">
+            <h3>[WRITE: skill group]</h3>
+            <span class="level">[WRITE: level]</span>
+          </div>
+          <ul class="skill-list">
+            <li>[WRITE: skill]</li>
+            <li>[WRITE: skill]</li>
+            <li>[WRITE: skill]</li>
+          </ul>
+        </article>
+        <article class="skill-card reveal">
+          <div class="skill-card-head">
+            <h3>[WRITE: skill group]</h3>
+            <span class="level">[WRITE: level]</span>
+          </div>
+          <ul class="skill-list">
+            <li>[WRITE: skill]</li>
+            <li>[WRITE: skill]</li>
+            <li>[WRITE: skill]</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="online-heading">
+      <div class="section-head reveal">
+        <h2 id="online-heading">Find me online</h2>
+      </div>
+
+      <!-- No email links here (see CLAUDE.md). -->
+      <div class="link-grid">
+        <a class="link-button reveal" href="https://github.com/murad-2007ML" target="_blank" rel="noopener noreferrer">
+          <span>GitHub</span><span class="arrow" aria-hidden="true">&nearr;</span>
+        </a>
+        <a class="link-button reveal" href="#" target="_blank" rel="noopener noreferrer">
+          <span>[ADD: platform name + link]</span><span class="arrow" aria-hidden="true">&nearr;</span>
+        </a>
+        <a class="link-button reveal" href="#" target="_blank" rel="noopener noreferrer">
+          <span>[ADD: platform name + link]</span><span class="arrow" aria-hidden="true">&nearr;</span>
+        </a>
+        <a class="link-button reveal" href="#" target="_blank" rel="noopener noreferrer">
+          <span>[ADD: platform name + link]</span><span class="arrow" aria-hidden="true">&nearr;</span>
+        </a>
       </div>
     </section>
   </main>

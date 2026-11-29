@@ -7,12 +7,13 @@ Live site: https://murad-2007ML.github.io
 ## Structure
 
 ```
-index.html       Home page
-about.html       About page
-projects.html    Projects page
-css/style.css    All styles (layout, navbar, footer, responsive rules)
-js/main.js       Mobile menu toggle and footer year
-assets/images/   Images used on the site
+index.html          Home page
+about.html          About page
+projects.html       Projects page
+css/style.css       Colours, base type, page layout, navbar, footer
+css/components.css  Buttons, pills, cards, skill/link grids, fade-in
+js/main.js          Mobile menu, scroll fade-in, footer year
+assets/images/      Images (placeholder SVGs until you add your own)
 ```
 
 ## Editing
@@ -20,7 +21,12 @@ assets/images/   Images used on the site
 - Text marked `[WRITE: ...]` or `[ADD: ...]` is a placeholder to replace.
 - The navbar and footer are copied into each page. If you change one, make the
   same change in all three files.
-- To add a project, copy an `<article class="card">` block in `projects.html`.
+- To add a project, copy an `<article class="project-card">` block in `projects.html`
+  and bump its number.
+- Swap `portrait-placeholder.svg` / `project-placeholder.svg` for real images
+  (the home portrait is shown in grayscale automatically).
+- Skill level badges: add `level--advanced` or `level--intermediate` to the
+  `.level` span to colour it.
 
 ## Running locally
 

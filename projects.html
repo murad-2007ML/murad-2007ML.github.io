@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Projects</title>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="css/components.css">
+  <script src="js/main.js"></script>
 </head>
 <body>
   <!-- ===== Shared navbar (keep identical on every page) ===== -->
@@ -24,41 +25,90 @@
   </header>
 
   <main class="container">
-    <section class="page-intro">
-      <h1>Projects</h1>
+    <section class="page-intro reveal">
+      <p class="eyebrow">Projects</p>
+      <h1 class="page-title">[WRITE: projects page headline]</h1>
       <p class="lead">[WRITE: one-line intro to your projects]</p>
     </section>
 
-    <!-- Copy an <article class="card"> block for each project -->
-    <section class="project-grid">
-      <article class="card">
-        <!-- Optional: <img src="assets/images/project-1.png" alt="[WRITE: alt text]"> -->
-        <h2>[WRITE: project title]</h2>
-        <p>[WRITE: project description]</p>
-        <p class="tags">[WRITE: tech used]</p>
-        <div class="card-links">
-          <a href="#">[ADD: code link]</a>
-          <a href="#">[ADD: demo link]</a>
+    <!-- To add a project: copy an <article class="project-card"> and bump the number. -->
+    <section class="project-list">
+      <!-- Project 1 -->
+      <article class="project-card reveal">
+        <span class="project-number">01</span>
+        <div class="project-media">
+          <!-- Replace with assets/images/your-image.jpg -->
+          <img src="assets/images/project-placeholder.svg" alt="[WRITE: image alt text]" width="1200" height="750" loading="lazy">
+        </div>
+        <div class="project-body">
+          <p class="eyebrow">[WRITE: your role]</p>
+          <h2 class="project-title">[WRITE: project 1 title]</h2>
+          <p class="project-desc">[WRITE: project description]</p>
+          <ul class="recognition-list" aria-label="Recognitions">
+            <li>[WRITE: recognition]</li>
+            <li>[WRITE: recognition]</li>
+          </ul>
+          <a class="btn" href="#" target="_blank" rel="noopener noreferrer">Visit<span class="sr-only"> [WRITE: project 1 title]</span> <span class="arrow" aria-hidden="true">&rarr;</span></a>
         </div>
       </article>
-      <article class="card">
-        <h2>[WRITE: project title]</h2>
-        <p>[WRITE: project description]</p>
-        <p class="tags">[WRITE: tech used]</p>
-        <div class="card-links">
-          <a href="#">[ADD: code link]</a>
-          <a href="#">[ADD: demo link]</a>
+
+      <!-- Project 2 -->
+      <article class="project-card reveal">
+        <span class="project-number">02</span>
+        <div class="project-media">
+          <!-- Replace with assets/images/your-image.jpg -->
+          <img src="assets/images/project-placeholder.svg" alt="[WRITE: image alt text]" width="1200" height="750" loading="lazy">
+        </div>
+        <div class="project-body">
+          <p class="eyebrow">[WRITE: your role]</p>
+          <h2 class="project-title">Hour of Code</h2>
+          <p class="project-desc">[WRITE: project description]</p>
+          <ul class="recognition-list" aria-label="Recognitions">
+            <li>[WRITE: recognition]</li>
+            <li>[WRITE: recognition]</li>
+          </ul>
+          <a class="btn" href="#" target="_blank" rel="noopener noreferrer">Visit<span class="sr-only"> Hour of Code</span> <span class="arrow" aria-hidden="true">&rarr;</span></a>
         </div>
       </article>
-      <article class="card">
-        <h2>[WRITE: project title]</h2>
-        <p>[WRITE: project description]</p>
-        <p class="tags">[WRITE: tech used]</p>
-        <div class="card-links">
-          <a href="#">[ADD: code link]</a>
-          <a href="#">[ADD: demo link]</a>
+
+      <!-- Project 3 -->
+      <article class="project-card reveal">
+        <span class="project-number">03</span>
+        <div class="project-media">
+          <!-- Replace with assets/images/your-image.jpg -->
+          <img src="assets/images/project-placeholder.svg" alt="[WRITE: image alt text]" width="1200" height="750" loading="lazy">
+        </div>
+        <div class="project-body">
+          <p class="eyebrow">[WRITE: your role]</p>
+          <h2 class="project-title">EV3 Robotics</h2>
+          <p class="project-desc">[WRITE: project description]</p>
+          <ul class="recognition-list" aria-label="Recognitions">
+            <li>[WRITE: recognition]</li>
+            <li>[WRITE: recognition]</li>
+          </ul>
+          <a class="btn" href="#" target="_blank" rel="noopener noreferrer">Visit<span class="sr-only"> EV3 Robotics</span> <span class="arrow" aria-hidden="true">&rarr;</span></a>
         </div>
       </article>
+
+      <!-- Project 4 -->
+      <article class="project-card reveal">
+        <span class="project-number">04</span>
+        <div class="project-media">
+          <!-- Replace with assets/images/your-image.jpg -->
+          <img src="assets/images/project-placeholder.svg" alt="[WRITE: image alt text]" width="1200" height="750" loading="lazy">
+        </div>
+        <div class="project-body">
+          <p class="eyebrow">[WRITE: your role]</p>
+          <h2 class="project-title">SeaSentry</h2>
+          <p class="project-desc">[WRITE: project description]</p>
+          <ul class="recognition-list" aria-label="Recognitions">
+            <li>[WRITE: recognition]</li>
+            <li>[WRITE: recognition]</li>
+          </ul>
+          <a class="btn" href="#" target="_blank" rel="noopener noreferrer">Visit<span class="sr-only"> SeaSentry</span> <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        </div>
+      </article>
+
     </section>
   </main>
 

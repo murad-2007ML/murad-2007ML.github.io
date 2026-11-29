@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Home</title>
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="css/components.css">
+  <script src="js/main.js"></script>
 </head>
 <body>
   <!-- ===== Shared navbar (keep identical on every page) ===== -->
@@ -25,11 +26,38 @@
 
   <main class="container">
     <section class="hero">
-      <h1>[WRITE: headline / your name]</h1>
-      <p class="lead">[WRITE: short intro about me]</p>
-      <div class="hero-actions">
-        <a href="projects.html" class="btn">Projects</a>
-        <a href="about.html" class="btn btn-outline">About</a>
+      <div class="hero-portrait reveal">
+        <!-- Replace with your photo, e.g. assets/images/portrait.jpg (shown in grayscale) -->
+        <img class="portrait" src="assets/images/portrait-placeholder.svg" alt="[WRITE: portrait alt text]" width="800" height="1000">
+      </div>
+
+      <div class="hero-content">
+        <h1 class="hero-name reveal">[WRITE: your name]</h1>
+
+        <ul class="pill-list reveal">
+          <li class="pill">[WRITE: tag 1]</li>
+          <li class="pill">[WRITE: tag 2]</li>
+          <li class="pill">[WRITE: tag 3]</li>
+        </ul>
+
+        <p class="hero-location reveal">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+          <span>[WRITE: location]</span>
+        </p>
+
+        <div class="currently reveal">
+          <h2 class="eyebrow">Currently</h2>
+          <ul class="role-list">
+            <li><span class="role-title">[WRITE: role]</span><span class="role-org">[WRITE: organisation]</span></li>
+            <li><span class="role-title">[WRITE: role]</span><span class="role-org">[WRITE: organisation]</span></li>
+            <li><span class="role-title">[WRITE: role]</span><span class="role-org">[WRITE: organisation]</span></li>
+          </ul>
+        </div>
+
+        <div class="btn-group reveal">
+          <a href="projects.html" class="btn btn-primary">[WRITE: button label] <span class="arrow" aria-hidden="true">&rarr;</span></a>
+          <a href="about.html" class="btn">[WRITE: button label]</a>
+        </div>
       </div>
     </section>
   </main>
