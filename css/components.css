@@ -73,13 +73,24 @@
   color: var(--muted);
 }
 
-/* ---------- Portrait ---------- */
+/* ---------- Portrait ----------
+   The frame doubles as the neutral placeholder box when the image is missing */
+.portrait-frame {
+  aspect-ratio: 4 / 5;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
 .portrait {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  height: 100%;
   object-fit: cover;
-  border: 1px solid var(--border);
   filter: grayscale(100%) contrast(1.05);
+}
+
+.portrait.is-missing {
+  visibility: hidden; /* hide the broken-image icon, keep the empty frame */
 }
 
 /* ---------- "Currently" role list ---------- */

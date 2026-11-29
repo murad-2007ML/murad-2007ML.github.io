@@ -190,6 +190,22 @@ p {
   line-height: 0.92;
 }
 
+.hero-heading {
+  display: grid;
+  gap: 1rem;
+}
+
+.hero-headline {
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  color: var(--accent);
+  letter-spacing: -0.01em;
+}
+
+.hero-intro {
+  max-width: 34rem;
+  color: var(--muted);
+}
+
 .hero-location {
   display: flex;
   align-items: center;
@@ -309,12 +325,20 @@ p {
   gap: 1rem;
 }
 
-.github-link {
+.social-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 1.25rem;
+}
+
+.social-link {
   display: inline-flex;
   color: var(--muted);
 }
 
-.github-link:hover {
+.social-link:hover {
   color: var(--accent);
 }
 
@@ -327,6 +351,13 @@ p {
 
   .hero-portrait {
     max-width: 360px;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

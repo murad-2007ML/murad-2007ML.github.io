@@ -23,8 +23,9 @@ assets/images/      Images (placeholder SVGs until you add your own)
   same change in all three files.
 - To add a project, copy an `<article class="project-card">` block in `projects.html`
   and bump its number.
-- Swap `portrait-placeholder.svg` / `project-placeholder.svg` for real images
-  (the home portrait is shown in grayscale automatically).
+- Home portrait: put your photo at `assets/images/profile.jpg` (shown in
+  grayscale automatically; an empty frame shows until the file exists).
+- Swap `project-placeholder.svg` for real project images.
 - Skill level badges: add `level--advanced` or `level--intermediate` to the
   `.level` span to colour it.
 
