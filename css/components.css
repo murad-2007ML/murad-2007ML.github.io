@@ -52,47 +52,6 @@
   gap: 0.75rem;
 }
 
-/* ---------- Pill tags ---------- */
-.pill-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.pill {
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* ---------- Portrait ----------
-   The frame doubles as the neutral placeholder box when the image is missing */
-.portrait-frame {
-  aspect-ratio: 4 / 5;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-
-.portrait {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(100%) contrast(1.05);
-}
-
-.portrait.is-missing {
-  visibility: hidden; /* hide the broken-image icon, keep the empty frame */
-}
-
 /* ---------- "Currently" role list ---------- */
 .role-list {
   list-style: none;
@@ -303,6 +262,303 @@
 .link-button:hover .arrow {
   color: var(--accent);
   transform: translate(2px, -2px);
+}
+
+/* ==========================================================================
+   Hero — home page layered-name portrait
+   Layers (bottom → top): glow, solid name, portrait, outline name, meta text
+   ========================================================================== */
+.page-home {
+  /* "MURAD HUSEYNOV" in Bebas Neue (letter-spacing .012em) is 5.64em wide,
+     so 95vw / 5.64 = 16.85vw makes it span ~95% of the viewport. */
+  --name-size: 16.85vw;
+  /* ~14% from the top, but never tucked under the navbar + tag row */
+  --name-top: max(14%, calc(var(--header-height) + 3rem));
+}
+
+/* Transparent fixed navbar on the home page; JS adds .is-solid once the
+   intro section reaches it, so links stay readable over content */
+.page-home .site-header {
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: transparent;
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: background-color 0.4s, border-color 0.4s;
+}
+
+.page-home .site-header.is-solid {
+  background: rgba(8, 8, 8, 0.85);
+  border-bottom-color: var(--border);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.home {
+  padding: 0;
+}
+
+.hero {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100vh;   /* fallback for browsers without svh */
+  height: 100svh;
+  overflow: hidden;
+  background: #080808;
+}
+
+/* Everything inside the stage is dimmed together on scroll */
+.hero-stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* 1. Glow */
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(42% 52% at 50% 38%,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(255, 255, 255, 0.02) 45%,
+    transparent 75%);
+}
+
+/* 2 + 4. Name layers — every property that affects layout is shared,
+   so the solid and outline names always line up exactly */
+.hero-name {
+  position: absolute;
+  top: var(--name-top);
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-family: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  font-weight: 400;
+  font-size: var(--name-size);
+  line-height: 0.8;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-name .char {
+  display: inline-block;
+}
+
+.hero-name--solid {
+  z-index: 1;
+  color: var(--name-color, #e9dfc9);
+}
+
+.hero-name--outline {
+  z-index: 3;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(233, 223, 201, 0.5);
+}
+
+/* 3. Portrait — top lines up with the top of the capitals (with line-height .8,
+   Bebas Neue's cap height sits flush with the top of the line box) */
+.hero-portrait {
+  position: absolute;
+  z-index: 2;
+  top: var(--name-top);
+  left: 50%;
+  width: min(58vw, 1100px);
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+}
+
+/* Fallback when profile-cutout.png is missing: crop the full-length photo
+   so the head sits just under the name, show it in grayscale, and also fade
+   the side edges so the rectangle melts into the background */
+.hero-portrait.is-fallback {
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: 50% 62%;
+  filter: grayscale(1);
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 65%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, #000 65%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.hero-portrait.is-missing {
+  display: none;
+}
+
+/* Text rows on the hero */
+.hero-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  color: var(--text);
+}
+
+.hero-meta-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+}
+
+.hero-meta--top {
+  top: calc(var(--header-height) + 0.75rem);
+  font-size: 11.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.hero-meta--top p {
+  opacity: 0.7;
+}
+
+.hero-meta--bottom {
+  bottom: clamp(1.25rem, 4vh, 2.25rem);
+  font-size: 14px;
+}
+
+.hero-signature {
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+/* Role ticker: all roles share one grid cell, so the box is as big as the
+   longest role and nothing jumps when they cross-fade */
+.role-ticker {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+
+.role-ticker-item {
+  grid-area: 1 / 1;
+  opacity: 0;
+  color: var(--muted);
+  transition: opacity 0.6s ease;
+}
+
+.role-ticker-item.is-active {
+  opacity: 1;
+}
+
+/* Intro section that slides up over the sticky hero */
+.home-intro {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-block: var(--space-section);
+  background: #080808;
+  border-top: 1px solid var(--border);
+}
+
+.home-intro-inner {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.home-headline {
+  max-width: 18ch;
+  font-size: clamp(2.25rem, 5.5vw, 4.25rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.home-intro-text {
+  max-width: 36rem;
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.home-intro .currently {
+  max-width: 42rem;
+}
+
+/* Film grain over the whole page */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Letter rise on load. Names stay hidden until JS has split them into
+   letters (and the font is in), then both layers animate with identical
+   timing so they stay aligned. Without JS the names simply show. */
+html:not(.no-js) .hero-name:not(.is-ready) {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-name.is-ready .char {
+    animation: hero-letter-rise 1.25s ease-out both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+}
+
+@keyframes hero-letter-rise {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-ticker-item,
+  .page-home .site-header {
+    transition: none;
+  }
+}
+
+/* Mobile: name on two lines (MURAD / HUSEYNOV) */
+@media (max-width: 767px) {
+  .page-home {
+    /* "HUSEYNOV" is 3.26em wide → 27.6vw makes it ~90vw */
+    --name-size: 27.6vw;
+    --name-top: max(17%, calc(var(--header-height) + 5rem));
+  }
+
+  .hero-name-word {
+    display: block;
+  }
+
+  .hero-portrait {
+    width: 90vw;
+  }
+
+  .hero-meta-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .role-ticker {
+    justify-items: start;
+    text-align: left;
+  }
 }
 
 /* ---------- Scroll reveal ----------

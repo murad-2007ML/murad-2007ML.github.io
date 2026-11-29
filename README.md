@@ -23,8 +23,11 @@ assets/images/      Images (placeholder SVGs until you add your own)
   same change in all three files.
 - To add a project, copy an `<article class="project-card">` block in `projects.html`
   and bump its number.
-- Home portrait: put your photo at `assets/images/profile.jpg` (shown in
-  grayscale automatically; an empty frame shows until the file exists).
+- Home hero portrait: add a transparent cutout at `assets/images/profile-cutout.png`
+  (about 1100px wide). Until it exists, `profile.jpg` is used instead, cropped
+  and shown in grayscale.
+- The hero name size (`--name-size` in `css/components.css`) is tuned to the
+  width of "MURAD HUSEYNOV" in Bebas Neue; re-tune it if the name text changes.
 - Swap `project-placeholder.svg` for real project images.
 - Skill level badges: add `level--advanced` or `level--intermediate` to the
   `.level` span to colour it.

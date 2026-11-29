@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/components.css">
   <script src="js/main.js"></script>
 </head>
-<body>
+<body class="page-home">
   <!-- ===== Shared navbar (keep identical on every page) ===== -->
   <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
@@ -24,32 +27,51 @@
     </nav>
   </header>
 
-  <main class="container">
-    <section class="hero">
-      <!-- The frame itself is the neutral placeholder box: if profile.jpg is
-           missing, the broken <img> is hidden and only the empty frame shows. -->
-      <div class="hero-portrait portrait-frame reveal">
-        <img class="portrait" src="assets/images/profile.jpg" alt="Portrait of Murad Huseynov" width="800" height="1000" onerror="this.classList.add('is-missing')">
-      </div>
+  <main class="home">
+    <!-- ===== Hero: layered name portrait (styles: components.css "Hero") ===== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="sr-only">Murad Huseynov</h1>
 
-      <div class="hero-content">
-        <div class="hero-heading reveal">
-          <h1 class="hero-name">Murad Huseynov</h1>
-          <p class="hero-headline">ML Engineer &amp; CEO at SeaSentry</p>
+      <div class="hero-stage">
+        <!-- 1. Glow -->
+        <div class="hero-glow" aria-hidden="true"></div>
+
+        <!-- 2. Solid name (keep identical to the outline name below) -->
+        <p class="hero-name hero-name--solid" aria-hidden="true"><span class="hero-name-word">MURAD</span> <span class="hero-name-word">HUSEYNOV</span></p>
+
+        <!-- 3. Portrait: transparent cutout, falls back to profile.jpg in grayscale -->
+        <img class="hero-portrait" src="assets/images/profile-cutout.png" alt="Portrait of Murad Huseynov" width="1100" height="1467" fetchpriority="high" onerror="heroPortraitFallback(this)">
+
+        <!-- 4. Outline name (exact duplicate of layer 2) -->
+        <p class="hero-name hero-name--outline" aria-hidden="true"><span class="hero-name-word">MURAD</span> <span class="hero-name-word">HUSEYNOV</span></p>
+
+        <div class="hero-meta hero-meta--top">
+          <div class="container hero-meta-inner">
+            <p>Machine Learning &middot; AI &middot; Startups</p>
+            <p>Baku, Azerbaijan</p>
+          </div>
         </div>
 
-        <ul class="pill-list reveal">
-          <li class="pill">Machine Learning</li>
-          <li class="pill">AI</li>
-          <li class="pill">Startups</li>
-        </ul>
+        <div class="hero-meta hero-meta--bottom">
+          <div class="container hero-meta-inner">
+            <p class="hero-signature" aria-hidden="true">Murad Huseynov</p>
+            <!-- Decorative ticker; the full list is in "Currently" below -->
+            <p class="role-ticker" aria-hidden="true">
+              <span class="role-ticker-item is-active">CEO &amp; ML Engineer &mdash; SeaSentry</span>
+              <span class="role-ticker-item">ML/AI Mentor Assistant &mdash; Holberton School Azerbaijan</span>
+              <span class="role-ticker-item">Information Technology student &mdash; ADA University (Class of 2030)</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <p class="hero-location reveal">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-          <span>Baku, Azerbaijan</span>
-        </p>
+    <!-- ===== Intro: slides up over the sticky hero ===== -->
+    <section class="home-intro">
+      <div class="container home-intro-inner">
+        <p class="home-headline reveal">ML Engineer &amp; CEO at SeaSentry</p>
 
-        <p class="hero-intro reveal">[WRITE: short intro about me]</p>
+        <p class="home-intro-text reveal">[WRITE: short intro about me]</p>
 
         <div class="currently reveal">
           <h2 class="eyebrow">Currently</h2>
