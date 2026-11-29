@@ -226,6 +226,88 @@
   color: var(--text);
 }
 
+/* ---------- Tags (small pill labels: dates, awards) ---------- */
+.tag {
+  flex-shrink: 0;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.tag--accent {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- Timeline (About → Education) ---------- */
+.timeline {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 2rem;
+  display: grid;
+  gap: 2.25rem;
+  max-width: 46rem;
+}
+
+/* vertical line */
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0.6rem;
+  bottom: 0.6rem;
+  width: 1px;
+  background: var(--border-strong);
+}
+
+.timeline-item {
+  position: relative;
+}
+
+/* dot on the line */
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: calc(-2rem + 0.5px);
+  top: 0.45rem;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.timeline-title {
+  font-size: 1.15rem;
+  letter-spacing: -0.015em;
+}
+
+.timeline-sub {
+  margin-top: 0.35rem;
+  color: var(--muted);
+}
+
+.timeline-desc {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
 /* ---------- "Find me online" link grid ---------- */
 .link-grid {
   display: grid;
