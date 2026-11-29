@@ -70,6 +70,13 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Directly under a section heading (About → Experience) the heading's own
+   underline already separates it, so drop the list's top border and gap */
+.section-head + .role-list {
+  margin-top: 0;
+  border-top: 0;
+}
+
 .role-title {
   font-weight: 500;
 }
