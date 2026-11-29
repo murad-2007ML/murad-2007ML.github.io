@@ -274,10 +274,10 @@
   --name-size: 16.85vw;
   /* ~14% from the top, but never tucked under the navbar + tag row */
   --name-top: max(14%, calc(var(--header-height) + 3rem));
-  /* Portrait: kept small enough to stay sharp. --hair-at is where the top of
+  /* Portrait size. --hair-at is where the top of
      the hair lands, in em of the name size (letters are .8em tall, so .44em
      = 55% down the letters, i.e. only the lower half is overlapped). */
-  --portrait-w: min(34vw, 560px);
+  --portrait-w: min(50vw, 1000px);
   --hair-at: 0.44;
 }
 
@@ -367,14 +367,14 @@
 }
 
 /* 3. Portrait — the cutout has transparent headroom above the hair equal to
-   4.5% of its width (54px at 1200px), so:
+   3.87% of its width (42px at 1086px), so:
    image top = name top + hair position − headroom.
    (With line-height .8, Bebas Neue's capitals start flush with the top of
    the name box, so the name top is the top of the letters.) */
 .hero-portrait {
   position: absolute;
   z-index: 2;
-  top: calc(var(--name-top) + var(--name-size) * var(--hair-at) - var(--portrait-w) * 0.045);
+  top: calc(var(--name-top) + var(--name-size) * var(--hair-at) - var(--portrait-w) * 0.0387);
   left: 50%;
   width: var(--portrait-w);
   max-width: none;
@@ -529,7 +529,7 @@ html:not(.no-js) .hero-name:not(.is-ready) {
     /* "HUSEYNOV" is 3.26em wide → 27.6vw makes it ~90vw */
     --name-size: 27.6vw;
     --name-top: max(17%, calc(var(--header-height) + 5rem));
-    --portrait-w: 70vw;
+    --portrait-w: 85vw;
     /* two lines: hair lands 55% down the second line (HUSEYNOV) */
     --hair-at: 1.24;
   }
