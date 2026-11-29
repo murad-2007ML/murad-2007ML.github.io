@@ -361,37 +361,22 @@
   -webkit-text-stroke: 1px rgba(233, 223, 201, 0.5);
 }
 
-/* 3. Portrait — top lines up with the top of the capitals (with line-height .8,
-   Bebas Neue's cap height sits flush with the top of the line box) */
+/* 3. Portrait — image top = top of the capitals (with line-height .8,
+   Bebas Neue's cap height sits flush with the top of the line box). The
+   cutout has ~4% transparent headroom, so the hair starts just under the
+   top of the name and overlaps the letters. Max 900px keeps the 1200px-wide
+   PNG from being upscaled much. */
 .hero-portrait {
   position: absolute;
   z-index: 2;
   top: var(--name-top);
   left: 50%;
-  width: min(58vw, 1100px);
+  width: min(46vw, 900px);
   max-width: none;
   height: auto;
   transform: translateX(-50%);
   -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
-}
-
-/* Fallback when profile-cutout.png is missing: crop the full-length photo
-   so the head sits just under the name, show it in grayscale, and also fade
-   the side edges so the rectangle melts into the background */
-.hero-portrait.is-fallback {
-  aspect-ratio: 3 / 4;
-  object-fit: cover;
-  object-position: 50% 62%;
-  filter: grayscale(1);
-  -webkit-mask-image:
-    linear-gradient(to bottom, #000 65%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, #000 65%, transparent 100%),
-    linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
-  mask-composite: intersect;
 }
 
 .hero-portrait.is-missing {

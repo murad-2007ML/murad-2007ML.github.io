@@ -7,19 +7,6 @@ document.documentElement.classList.remove("no-js");
 
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Called from the hero <img onerror>: missing cutout PNG → profile.jpg
-// (shown in grayscale via .is-fallback); if that is missing too, hide it.
-// Defined globally so it exists before the image starts loading.
-function heroPortraitFallback(img) {
-  if (!img.classList.contains("is-fallback")) {
-    img.classList.add("is-fallback");
-    img.src = "assets/images/profile.jpg";
-  } else {
-    img.onerror = null;
-    img.classList.add("is-missing");
-  }
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   initMobileMenu();
   initHero();

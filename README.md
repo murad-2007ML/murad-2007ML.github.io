@@ -23,9 +23,9 @@ assets/images/      Images (placeholder SVGs until you add your own)
   same change in all three files.
 - To add a project, copy an `<article class="project-card">` block in `projects.html`
   and bump its number.
-- Home hero portrait: add a transparent cutout at `assets/images/profile-cutout.png`
-  (about 1100px wide). Until it exists, `profile.jpg` is used instead, cropped
-  and shown in grayscale.
+- Home hero portrait: `assets/images/profile-cutout.png` (transparent PNG,
+  1200x1284). If you replace it, keep similar headroom above the hair and
+  update the `width`/`height` attributes in `index.html`.
 - The hero name size (`--name-size` in `css/components.css`) is tuned to the
   width of "MURAD HUSEYNOV" in Bebas Neue; re-tune it if the name text changes.
 - Swap `project-placeholder.svg` for real project images.
