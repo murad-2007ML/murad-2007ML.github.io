@@ -9,21 +9,23 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.85rem 1.4rem;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--accent-2);
   border-radius: var(--radius);
   font-family: var(--font-mono);
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--text);
+  color: var(--accent-2);
   background: transparent;
   transition: background 0.25s, border-color 0.25s, color 0.25s;
 }
 
+/* Outline teal → filled teal with dark text */
 .btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: var(--bg);
 }
 
 .btn-primary {
@@ -33,8 +35,8 @@
 }
 
 .btn-primary:hover {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-2);
+  border-color: var(--accent-2);
   color: var(--bg);
 }
 
@@ -42,8 +44,10 @@
   transition: transform 0.25s var(--ease);
 }
 
-.btn:hover .arrow {
-  transform: translateX(3px);
+@media (prefers-reduced-motion: no-preference) {
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
 }
 
 .btn-group {
@@ -97,13 +101,20 @@
   gap: clamp(1.5rem, 4vw, 3.5rem);
   padding-block: clamp(2.5rem, 6vw, 4.5rem);
   border-bottom: 1px solid var(--border);
+  /* The hover lift uses `translate` (not `transform`), so it never fights
+     the scroll-reveal transform. See "Scroll reveal" for the transitions. */
+  transition: translate 0.35s var(--ease), border-color 0.35s;
+}
+
+.project-card:hover {
+  border-bottom-color: var(--accent-2-hover);
 }
 
 .project-number {
   font-family: var(--font-mono);
   font-size: 0.85rem;
   letter-spacing: 0.1em;
-  color: var(--accent);
+  color: var(--accent-2);
 }
 
 .project-media {
@@ -111,17 +122,31 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   align-self: start;
+  transition: border-color 0.35s, box-shadow 0.35s;
 }
 
+.project-card:hover .project-media {
+  border-color: var(--accent-2-hover);
+  box-shadow: var(--accent-2-glow);
+}
+
+/* Slightly dimmed until the card is hovered */
 .project-media img {
   width: 100%;
   aspect-ratio: 16 / 9;   /* images differ in size; all cards crop to 16:9 */
   object-fit: cover;
-  transition: transform 0.8s var(--ease);
+  filter: brightness(0.9);
+  transition: transform 0.8s var(--ease), filter 0.35s;
 }
 
 .project-card:hover .project-media img {
-  transform: scale(1.03);
+  filter: brightness(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-card:hover .project-media img {
+    transform: scale(1.03);
+  }
 }
 
 .project-body {
@@ -169,12 +194,14 @@
 }
 
 /* ---------- Skill cards ---------- */
+/* Hairline grid: each card draws a 1px outline (box-shadow) that fills the
+   1px gap shared with its neighbours. Empty cells in a short last row stay
+   transparent, and a lifted card leaves the page background behind it. */
 .skill-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1px;                       /* 1px gaps + border colour = hairline grid */
-  background: var(--border);
-  border: 1px solid var(--border);
+  gap: 1px;
+  padding: 1px;
 }
 
 .skill-card {
@@ -183,11 +210,22 @@
   gap: 1.25rem;
   padding: 1.75rem;
   background: var(--bg);
-  transition: background 0.25s;
+  box-shadow: 0 0 0 1px var(--border);
+  transition: background-color 0.25s, box-shadow 0.35s, translate 0.35s var(--ease);
 }
 
 .skill-card:hover {
+  z-index: 1;   /* teal outline paints over the neighbours' hairlines */
   background: var(--surface);
+  box-shadow: 0 0 0 1px var(--accent-2-hover), var(--accent-2-glow);
+}
+
+/* Hover lift (motion only) */
+@media (prefers-reduced-motion: no-preference) {
+  .project-card:hover,
+  .skill-card:hover {
+    translate: 0 -4px;
+  }
 }
 
 .skill-card-head {
@@ -211,19 +249,15 @@
   gap: 0.5rem;
 }
 
-/* Each skill is a pill tag */
+/* Each skill / project tag is a teal pill */
 .skill-list li {
   padding: 0.3rem 0.75rem;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--accent-2-line);
   border-radius: 999px;
   font-size: 0.85rem;
   line-height: 1.4;
-  color: var(--muted);
-  transition: border-color 0.25s, color 0.25s;
-}
-
-.skill-card:hover .skill-list li {
-  color: var(--text);
+  color: var(--accent-2);
+  background: var(--accent-2-soft);
 }
 
 /* ---------- Tags (small pill labels: dates, awards) ---------- */
@@ -241,9 +275,11 @@
   white-space: nowrap;
 }
 
+/* Highlighted tag: awards, exam score */
 .tag--accent {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--accent-2-line);
+  color: var(--accent-2);
+  background: var(--accent-2-soft);
 }
 
 /* ---------- Timeline (About → Education) ---------- */
@@ -265,7 +301,7 @@
   top: 0.6rem;
   bottom: 0.6rem;
   width: 1px;
-  background: var(--border-strong);
+  background: var(--accent-2-line);
 }
 
 .timeline-item {
@@ -280,9 +316,10 @@
   top: 0.45rem;
   width: 9px;
   height: 9px;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--accent-2);
   border-radius: 50%;
   background: var(--bg);
+  box-shadow: 0 0 0 3px var(--accent-2-soft);
 }
 
 .timeline-head {
@@ -328,7 +365,7 @@
 }
 
 .link-button:hover {
-  border-color: var(--accent);
+  border-color: var(--accent-2-hover);
   background: var(--surface);
 }
 
@@ -338,8 +375,13 @@
 }
 
 .link-button:hover .arrow {
-  color: var(--accent);
-  transform: translate(2px, -2px);
+  color: var(--accent-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link-button:hover .arrow {
+    transform: translate(2px, -2px);
+  }
 }
 
 /* ==========================================================================
@@ -632,11 +674,18 @@ html:not(.no-js) .hero-name:not(.is-ready) {
    Only hides content when JS is running AND the visitor allows motion,
    so nothing stays invisible if the script fails. */
 @media (prefers-reduced-motion: no-preference) {
+  /* This rule outranks the cards' own `transition`, so it repeats their
+     hover transitions (lift, colour, outline). Only the fade-in is staggered. */
   html:not(.no-js) .reveal {
     opacity: 0;
     transform: translateY(18px);
-    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
-    transition-delay: var(--reveal-delay, 0s);
+    transition:
+      opacity 0.9s var(--ease) var(--reveal-delay, 0s),
+      transform 0.9s var(--ease) var(--reveal-delay, 0s),
+      translate 0.35s var(--ease),
+      background-color 0.25s,
+      border-color 0.35s,
+      box-shadow 0.35s;
   }
 
   html:not(.no-js) .reveal.is-visible {
