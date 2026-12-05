@@ -115,7 +115,7 @@
 
 .project-media img {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;   /* images differ in size; all cards crop to 16:9 */
   object-fit: cover;
   transition: transform 0.8s var(--ease);
 }
