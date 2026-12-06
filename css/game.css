@@ -98,7 +98,7 @@
 .hud--status {
   top: 0.75rem;
   left: 0.75rem;
-  width: 13rem;
+  width: 15rem;
 }
 
 .hud-rank {
@@ -130,6 +130,7 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
+  white-space: nowrap;
 }
 
 .hud-row span:last-child {
@@ -204,6 +205,72 @@
 
 .game-overlay .btn-group {
   justify-content: center;
+}
+
+/* ---------- Toasts: achievements and rank-ups ---------- */
+.toasts {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 4;
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+  max-width: min(18rem, calc(100% - 1.5rem));
+  pointer-events: none;
+}
+
+.toast {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--accent-2-hover);
+  border-radius: var(--radius);
+  background: rgba(17, 17, 20, 0.95);
+  box-shadow: var(--accent-2-glow);
+}
+
+.toast-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+.toast-title {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  color: var(--cream);
+}
+
+.toast-text {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.toast.is-leaving {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 0.35s var(--ease) both;
+  }
+
+  .log-entry.is-new {
+    animation: entry-in 0.6s var(--ease) both;
+  }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes entry-in {
+  from { opacity: 0; transform: translateX(-6px); color: var(--accent-2); }
 }
 
 /* ---------- Mission Log (side panel) ---------- */

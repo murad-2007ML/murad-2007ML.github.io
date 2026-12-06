@@ -15,9 +15,31 @@
   const ui = {
     intro: byId("game-intro"),
     start: byId("start-mission"),
+    complete: byId("game-complete"),
+    readLog: byId("read-log"),
+    playAgainOverlay: byId("play-again-overlay"),
     statusHud: stage.querySelector(".hud--status"),
     controlsHud: stage.querySelector(".hud--controls"),
+    rank: byId("hud-rank"),
+    xp: byId("hud-xp"),
+    xpBar: byId("hud-xp-bar"),
+    found: byId("hud-found"),
+    toasts: byId("toasts"),
+    note: byId("game-note"),
+    log: byId("mission-log"),
+    logBody: byId("log-body"),
+    logCount: byId("log-count"),
+    report: byId("report"),
+    reportEyebrow: byId("report-eyebrow"),
+    reportTitle: byId("report-title"),
+    reportStats: byId("report-stats"),
+    reportBody: byId("report-body"),
+    playAgain: byId("play-again"),
   };
+
+  const CATEGORIES = new Map(DATA.categories.map((c) => [c.id, c]));
+  const TOTAL = DATA.signals.length;
+  const MAX_XP = TOTAL * DATA.xpPerSignal;
 
   // ---------- Tunables ----------
   const SWEEP_PERIOD = 2.6;   // seconds per radar revolution
@@ -25,6 +47,8 @@
   const GLOW_TIME = 2;        // seconds a revealed signal stays visible
   const MOVE_SPEED = 0.36;    // keyboard speed, in map heights per second
   const COAST_MARGIN = 0.025; // keep signals this far from the coastline
+  const SCAN_TIME = 0.7;      // classify animation (expanding rings)
+  const HIT_RADIUS = 22;      // px: how close the scanner / click must be
   const TEAL = "61, 214, 198";
   const CREAM = "233, 223, 201";
   const TAU = Math.PI * 2;
@@ -80,6 +104,10 @@
     sweep: -Math.PI / 2,
     time: 0,              // game clock in seconds; stops while paused
     started: false,
+    xp: 0,
+    found: 0,
+    unlocked: new Set(),  // achievement ids
+    effects: [],          // ring animations: { kind, u, v, t0 }
   };
   const view = { w: 0, h: 0, dpr: 1, scale: 1, ox: 0, oy: 0 };
   const staticLayer = document.createElement("canvas");
@@ -291,7 +319,10 @@
     const s = toPx(state.scanner);
     drawSweep(s);
     for (const sig of state.signals) drawSignal(sig);
-    drawScanner(s);
+    drawEffects();
+    // The reticle turns teal when a glowing signal is close enough to classify
+    const locked = state.started && nearestGlowing(s.x, s.y);
+    drawScanner(s, locked ? TEAL : CREAM);
   }
 
   function drawSweep(s) {
@@ -353,8 +384,54 @@
   }
 
   function drawSignal(sig) {
+    const p = toPx(sig);
+    if (sig.status === "scanning") {
+      drawGlow(p, 1);
+      return;
+    }
+    if (sig.status === "classified") {
+      // Solid marker, with the category code once there's room for it
+      ctx.strokeStyle = `rgba(${TEAL}, 0.55)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 9, 0, TAU);
+      ctx.stroke();
+      ctx.fillStyle = `rgb(${CREAM})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4.5, 0, TAU);
+      ctx.fill();
+      if (view.w >= 520) {
+        ctx.font = `10px ${monoFont}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = `rgba(${CREAM}, 0.6)`;
+        ctx.fillText(CATEGORIES.get(sig.category).code, p.x + 13, p.y);
+      }
+      return;
+    }
     const a = glowAlpha(sig);
-    if (a > 0.01) drawGlow(toPx(sig), a);
+    if (a > 0.01) drawGlow(p, a);
+  }
+
+  // Classify: three expanding teal rings. Miss: one small cream ring.
+  function drawEffects() {
+    state.effects = state.effects.filter((fx) => state.time - fx.t0 < 1);
+    for (const fx of state.effects) {
+      const p = toPx(fx);
+      const rings = fx.kind === "scan" ? [0, 0.12, 0.24] : [0];
+      const life = fx.kind === "scan" ? SCAN_TIME - 0.24 : 0.35;
+      for (const delay of rings) {
+        const e = (state.time - fx.t0 - delay) / life;
+        if (e < 0 || e > 1) continue;
+        ctx.strokeStyle = fx.kind === "scan"
+          ? `rgba(${TEAL}, ${(0.9 * (1 - e)).toFixed(3)})`
+          : `rgba(${CREAM}, ${(0.5 * (1 - e)).toFixed(3)})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, fx.kind === "scan" ? 6 + 34 * e : 8 + 14 * e, 0, TAU);
+        ctx.stroke();
+      }
+    }
   }
 
   function drawScanner(s, color = CREAM) {
@@ -385,6 +462,9 @@
     state.time += dt;
     moveScanner(dt);
     advanceSweep(dt);
+    for (const sig of state.signals) {
+      if (sig.status === "scanning" && state.time - sig.scanAt >= SCAN_TIME) completeClassify(sig);
+    }
   }
 
   function moveScanner(dt) {
@@ -426,6 +506,195 @@
       if (dx * dx + dy * dy > r * r) continue;
       if (mod(Math.atan2(dy, dx) - from, TAU) <= delta) sig.revealedAt = state.time;
     }
+  }
+
+  // ---------- Classify ----------
+  const isGlowing = (sig) => sig.status === "hidden" && glowAlpha(sig) > 0;
+
+  // The glowing signal nearest to (x, y) px, if one is within reach
+  function nearestGlowing(x, y) {
+    let best = null;
+    let bestD = HIT_RADIUS;
+    for (const sig of state.signals) {
+      if (!isGlowing(sig)) continue;
+      const p = toPx(sig);
+      const d = Math.hypot(p.x - x, p.y - y);
+      if (d <= bestD) { best = sig; bestD = d; }
+    }
+    return best;
+  }
+
+  function tryClassify(x, y) {
+    const sig = nearestGlowing(x, y);
+    if (!sig) {
+      const p = toMap(x, y);
+      state.effects.push({ kind: "miss", u: p.u, v: p.v, t0: state.time });
+      return;
+    }
+    sig.status = "scanning";
+    sig.scanAt = state.time;
+    state.effects.push({ kind: "scan", u: sig.u, v: sig.v, t0: state.time });
+  }
+
+  function completeClassify(sig) {
+    const rankBefore = rankFor(state.xp);
+    sig.status = "classified";
+    state.found += 1;
+    state.xp += DATA.xpPerSignal;
+    addLogEntry(sig);
+    updateHud();
+
+    const rank = rankFor(state.xp);
+    if (rank !== rankBefore) toast("Rank up", rank.name);
+    checkAchievements();
+    if (state.found === TOTAL) finish();
+  }
+
+  // ---------- XP, ranks, achievements ----------
+  function rankFor(xp) {
+    const share = xp / MAX_XP;
+    return DATA.ranks.reduce((best, r) => (share >= r.at - 1e-9 ? r : best), DATA.ranks[0]);
+  }
+
+  const hasFlag = (sig, flag) => (sig.flags || []).includes(flag);
+  const classified = (sig) => sig.status === "classified";
+
+  // Unlock rules for the achievements listed in resume-data.js
+  const ACHIEVEMENT_RULES = {
+    first: () => state.found >= 1,
+    topScore: () => state.signals.some((s) => hasFlag(s, "topScore") && classified(s)),
+    podium: () => state.signals.filter((s) => hasFlag(s, "podium")).every(classified),
+    full: () => state.found === TOTAL,
+  };
+
+  function checkAchievements() {
+    for (const a of DATA.achievements) {
+      const rule = ACHIEVEMENT_RULES[a.id];
+      if (state.unlocked.has(a.id) || !rule || !rule()) continue;
+      state.unlocked.add(a.id);
+      toast("Achievement unlocked", a.title, a.text);
+    }
+  }
+
+  function updateHud() {
+    ui.rank.textContent = rankFor(state.xp).name;
+    ui.xp.textContent = `${state.xp} / ${MAX_XP} XP`;
+    ui.xpBar.style.width = `${(state.xp / MAX_XP) * 100}%`;
+    ui.found.textContent = `${state.found} / ${TOTAL} signals`;
+    ui.logCount.textContent = `${state.found} / ${TOTAL}`;
+  }
+
+  // ---------- Toasts ----------
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function toast(label, title, text) {
+    const node = el("div", "toast");
+    node.append(el("p", "toast-label", label), el("p", "toast-title", title));
+    if (text) node.append(el("p", "toast-text", text));
+    ui.toasts.append(node);
+    while (ui.toasts.children.length > 3) ui.toasts.firstElementChild.remove();
+    setTimeout(() => {
+      node.classList.add("is-leaving");
+      setTimeout(() => node.remove(), 350);
+    }, 3600);
+  }
+
+  // ---------- Mission Log ----------
+  // One entry, built as text: <strong>title</strong> — detail
+  function entryElement(sig) {
+    const li = el("li", "log-entry");
+    li.append(el("strong", null, sig.title));
+    if (sig.detail) li.append((CATEGORIES.get(sig.category).separator || " — ") + sig.detail);
+    return li;
+  }
+
+  const logGroups = new Map();
+
+  function buildLog() {
+    ui.logBody.textContent = "";
+    logGroups.clear();
+    for (const cat of DATA.categories) {
+      const size = DATA.signals.filter((s) => s.category === cat.id).length;
+      const group = el("section", "log-group");
+      const count = el("span", "log-group-count", `0 / ${size}`);
+      const head = el("h3", "log-group-head");
+      head.append(el("span", null, cat.label), count);
+      const empty = el("p", "log-empty", "No signals classified yet.");
+      const list = el("ul", "log-list");
+      group.append(head, empty, list);
+      ui.logBody.append(group);
+      logGroups.set(cat.id, { count, empty, list, size, found: 0 });
+    }
+  }
+
+  // Entries stay in resume order, whatever order they were found in
+  function addLogEntry(sig) {
+    const g = logGroups.get(sig.category);
+    const li = entryElement(sig);
+    li.dataset.index = sig.index;
+    li.classList.add("is-new");
+    const next = [...g.list.children].find((c) => Number(c.dataset.index) > sig.index);
+    g.list.insertBefore(li, next || null);
+    g.found += 1;
+    g.count.textContent = `${g.found} / ${g.size}`;
+    g.empty.hidden = true;
+    // Bring the new entry into view inside the panel (never scrolls the page)
+    const box = ui.logBody.getBoundingClientRect();
+    const r = li.getBoundingClientRect();
+    if (r.top < box.top || r.bottom > box.bottom) ui.logBody.scrollTop += r.top - box.top - 16;
+  }
+
+  // ---------- Full Mission Log (readable resume) ----------
+  function renderReport() {
+    const done = state.found === TOTAL;
+    ui.reportEyebrow.textContent = done ? "Full coverage" : "Mission Log";
+    ui.reportTitle.textContent = done ? "Mission complete" : "Full Mission Log";
+    ui.reportStats.textContent =
+      `${state.found} / ${TOTAL} signals classified · ${state.xp} XP · ${rankFor(state.xp).name}`;
+    ui.reportBody.textContent = "";
+    for (const cat of DATA.categories) {
+      const group = el("div", "report-group");
+      const list = el("ul", "report-list");
+      DATA.signals.forEach((entry) => {
+        if (entry.category === cat.id) list.append(entryElement(entry));
+      });
+      group.append(el("h3", null, cat.label), list);
+      ui.reportBody.append(group);
+    }
+  }
+
+  function showReport() {
+    renderReport();
+    ui.report.hidden = false;
+    ui.report.scrollIntoView({ behavior: "smooth", block: "start" });
+    ui.report.focus({ preventScroll: true });
+  }
+
+  function finish() {
+    renderReport();
+    ui.report.hidden = false;
+    setTimeout(() => {
+      ui.complete.hidden = false;
+      ui.readLog.focus({ preventScroll: true });
+    }, 1200);
+  }
+
+  function resetGame() {
+    placeSignals();
+    Object.assign(state, { scanner: { ...START }, target: null, xp: 0, found: 0, effects: [], started: true });
+    state.unlocked.clear();
+    buildLog();
+    updateHud();
+    ui.complete.hidden = true;
+    ui.report.hidden = true;
+    ui.toasts.textContent = "";
+    stage.scrollIntoView({ behavior: "smooth", block: "center" });
+    canvas.focus({ preventScroll: true });
   }
 
   // ---------- Loop ----------
@@ -470,6 +739,7 @@
     if (e.pointerType === "touch" || e.button !== 0) return;
     const p = pointerPx(e);
     state.target = toMap(p.x, p.y);
+    tryClassify(p.x, p.y);
   });
 
   canvas.addEventListener("keydown", (e) => {
@@ -477,13 +747,25 @@
     if (KEY_DIRS[e.code]) {
       state.keys.add(e.code);
       e.preventDefault();  // arrows / space must not scroll the page
+    } else if (e.code === "Space" || e.code === "Enter") {
+      e.preventDefault();
+      if (!e.repeat) {
+        const s = toPx(state.scanner);
+        tryClassify(s.x, s.y);
+      }
     }
   });
   canvas.addEventListener("keyup", (e) => state.keys.delete(e.code));
   canvas.addEventListener("blur", () => state.keys.clear());
   ui.start.addEventListener("click", startMission);
+  ui.readLog.addEventListener("click", () => { ui.complete.hidden = true; showReport(); });
+  ui.playAgainOverlay.addEventListener("click", resetGame);
+  ui.playAgain.addEventListener("click", resetGame);
 
   // ---------- Init ----------
+  ui.note.textContent = `${TOTAL} signals hidden · ${MAX_XP} XP to Mission Lead`;
+  buildLog();
+  updateHud();
   placeSignals();
   const observer = new ResizeObserver(resize);
   [stage, ui.statusHud, ui.controlsHud].forEach((el) => observer.observe(el));
@@ -492,6 +774,6 @@
 
   // Test hook (only with ?debug in the URL): read-only access to positions
   if (/[?&]debug\b/.test(location.search)) {
-    window.caspianScan = { state, view, toPx, glowAlpha };
+    window.caspianScan = { state, view, toPx, glowAlpha, isGlowing };
   }
 })();
