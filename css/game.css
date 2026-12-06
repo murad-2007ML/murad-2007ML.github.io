@@ -98,7 +98,7 @@
 .hud--status {
   top: 0.75rem;
   left: 0.75rem;
-  width: 15rem;
+  width: 13rem;
 }
 
 .hud-rank {
@@ -126,10 +126,12 @@
   transition: width 0.5s var(--ease);
 }
 
+/* XP and signal count; the count drops to its own line if they don't fit */
 .hud-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  column-gap: 1rem;
   white-space: nowrap;
 }
 
@@ -420,5 +422,159 @@
 @media (max-width: 640px) {
   .report-group {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   Mobile and accessibility
+   ========================================================================== */
+
+/* Dragging on the map moves the scanner, not the page */
+.game-canvas {
+  touch-action: none;
+}
+
+@keyframes count-bump {
+  50% { transform: scale(1.25); color: var(--cream); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .log-count.is-bumped {
+    display: inline-block;
+    animation: count-bump 0.45s var(--ease);
+  }
+}
+
+/* ---------- Mobile: map full width, Mission Log as a bottom sheet ---------- */
+@media (max-width: 760px) {
+  .page-resume {
+    padding-bottom: var(--sheet-peek);   /* the closed sheet never covers the footer */
+  }
+
+  .game {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .game-stage {
+    height: min(64svh, 560px);
+    min-height: 380px;
+  }
+
+  .mission-log {
+    position: fixed;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 75svh;
+    border: 1px solid var(--border-strong);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
+    transform: translateY(calc(100% - var(--sheet-peek)));
+    transition: transform 0.35s var(--ease);
+  }
+
+  .mission-log.is-open {
+    transform: none;
+  }
+
+  .log-head {
+    flex-shrink: 0;
+    align-items: center;
+    height: var(--sheet-peek);
+    padding-block: 0.6rem 0;
+  }
+
+  /* grab handle */
+  .log-head::before {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: 50%;
+    width: 2.5rem;
+    height: 3px;
+    margin-left: -1.25rem;
+    border-radius: 3px;
+    background: var(--border-strong);
+  }
+
+  .log-toggle {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .log-toggle:focus-visible {
+    outline: 1px solid var(--accent-2);
+    outline-offset: -3px;
+    border-radius: 14px 14px 0 0;
+  }
+}
+
+/* ---------- Small screens: compact HUD in one row ---------- */
+@media (max-width: 600px) {
+  .hud--status {
+    top: 0.5rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    width: auto;
+    display: grid;
+    grid-template-columns: auto minmax(2rem, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .hud--status .hud-label {
+    display: none;
+  }
+
+  .hud-rank {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+
+  .xp-bar {
+    margin: 0;
+  }
+
+  .hud-row {
+    gap: 0.75rem;
+  }
+
+  .hud--controls {
+    left: 0.5rem;
+    bottom: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    padding: 0.4rem 0.65rem;
+  }
+
+  .hud--controls p + p {
+    margin-top: 0;
+  }
+
+  .toasts {
+    top: 3.6rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    max-width: none;
+    justify-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mission-log,
+  .xp-bar span,
+  .toast.is-leaving {
+    transition: none;
   }
 }

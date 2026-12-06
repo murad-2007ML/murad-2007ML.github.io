@@ -35,7 +35,15 @@
     reportStats: byId("report-stats"),
     reportBody: byId("report-body"),
     playAgain: byId("play-again"),
+    skip: byId("skip-to-log"),
+    logToggle: byId("log-toggle"),
+    announcer: byId("game-announcer"),
   };
+
+  // Live media queries: checked every frame, so changes apply immediately
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const coarsePointer = window.matchMedia("(pointer: coarse)");
+  const sheetLayout = window.matchMedia("(max-width: 760px)");
 
   const CATEGORIES = new Map(DATA.categories.map((c) => [c.id, c]));
   const TOTAL = DATA.signals.length;
@@ -48,7 +56,7 @@
   const MOVE_SPEED = 0.36;    // keyboard speed, in map heights per second
   const COAST_MARGIN = 0.025; // keep signals this far from the coastline
   const SCAN_TIME = 0.7;      // classify animation (expanding rings)
-  const HIT_RADIUS = 22;      // px: how close the scanner / click must be
+  const hitRadius = () => (coarsePointer.matches ? 28 : 22);  // px, larger for fingers
   const TEAL = "61, 214, 198";
   const CREAM = "233, 223, 201";
   const TAU = Math.PI * 2;
@@ -178,23 +186,38 @@
     draw();
   }
 
-  // Fit the map into the stage. If a HUD panel would sit over the sea,
-  // shrink the map into the space between the top and bottom panels.
+  // Fit the map into the stage so no HUD panel sits over the sea. Tries the
+  // whole stage, the space right of the panels, and the space between them,
+  // and keeps the largest map that leaves the sea clear.
   function fitMap() {
     const pad = 14;
-    const fit = (top, bottom) => {
-      view.scale = Math.max(1, Math.min((view.w - pad * 2) / MAP_W, view.h - top - bottom));
-      view.ox = (view.w - MAP_W * view.scale) / 2;
+    const fit = ([top, right, bottom, left]) => {
+      view.scale = Math.max(1, Math.min((view.w - left - right) / MAP_W, view.h - top - bottom));
+      view.ox = left + (view.w - left - right - MAP_W * view.scale) / 2;
       view.oy = top + (view.h - top - bottom - view.scale) / 2;
     };
-    fit(pad, pad);
 
     const stageRect = stage.getBoundingClientRect();
     const [status, controls] = [ui.statusHud, ui.controlsHud].map((el) => {
       const r = el.getBoundingClientRect();
       return { left: r.left - stageRect.left, right: r.right - stageRect.left, top: r.top - stageRect.top, bottom: r.bottom - stageRect.top };
     });
-    if (seaUnder(status) || seaUnder(controls)) fit(status.bottom + 10, view.h - controls.top + 10);
+
+    const layouts = [
+      [pad, pad, pad, pad],
+      [pad, pad, pad, Math.max(status.right, controls.right) + 10],
+      [status.bottom + 10, pad, view.h - controls.top + 10, pad],
+    ];
+    let best = layouts[2];  // always clear of both panels
+    let bestScale = 0;
+    for (const layout of layouts) {
+      fit(layout);
+      if (view.scale > bestScale && !seaUnder(status) && !seaUnder(controls)) {
+        best = layout;
+        bestScale = view.scale;
+      }
+    }
+    fit(best);
   }
 
   function seaUnder(r) {
@@ -326,6 +349,7 @@
   }
 
   function drawSweep(s) {
+    if (reducedMotion.matches) return;  // no sweep: signals stay visible instead
     const r = sweepRadius();
     ctx.strokeStyle = `rgba(${TEAL}, 0.16)`;
     ctx.lineWidth = 1;
@@ -354,8 +378,10 @@
     ctx.stroke();
   }
 
-  // 0..1: fades in quickly when the sweep passes, then out over GLOW_TIME
+  // 0..1: fades in quickly when the sweep passes, then out over GLOW_TIME.
+  // With reduced motion there is no sweep, so hidden signals stay visible.
   function glowAlpha(sig) {
+    if (reducedMotion.matches) return 0.85;
     const t = state.time - sig.revealedAt;
     if (t >= GLOW_TIME) return 0;
     if (t < 0.15) return t / 0.15;
@@ -495,7 +521,7 @@
     const delta = (TAU * dt) / SWEEP_PERIOD;
     const from = state.sweep;
     state.sweep = mod(from + delta, TAU);
-    if (!state.started) return;
+    if (!state.started || reducedMotion.matches) return;
 
     const s = toPx(state.scanner);
     const r = sweepRadius();
@@ -514,7 +540,7 @@
   // The glowing signal nearest to (x, y) px, if one is within reach
   function nearestGlowing(x, y) {
     let best = null;
-    let bestD = HIT_RADIUS;
+    let bestD = hitRadius();
     for (const sig of state.signals) {
       if (!isGlowing(sig)) continue;
       const p = toPx(sig);
@@ -526,9 +552,14 @@
 
   function tryClassify(x, y) {
     const sig = nearestGlowing(x, y);
+    const still = reducedMotion.matches;
     if (!sig) {
       const p = toMap(x, y);
-      state.effects.push({ kind: "miss", u: p.u, v: p.v, t0: state.time });
+      if (!still) state.effects.push({ kind: "miss", u: p.u, v: p.v, t0: state.time });
+      return;
+    }
+    if (still) {  // no rings: classify straight away
+      completeClassify(sig);
       return;
     }
     sig.status = "scanning";
@@ -543,6 +574,8 @@
     state.xp += DATA.xpPerSignal;
     addLogEntry(sig);
     updateHud();
+    announce(`Classified: ${sig.title}. Plus ${DATA.xpPerSignal} XP, ${state.found} of ${TOTAL} signals.`);
+    bumpLogCount();
 
     const rank = rankFor(state.xp);
     if (rank !== rankBefore) toast("Rank up", rank.name);
@@ -583,6 +616,27 @@
     ui.found.textContent = `${state.found} / ${TOTAL} signals`;
     ui.logCount.textContent = `${state.found} / ${TOTAL}`;
   }
+
+  // Screen readers: polite live region (cleared first so repeats are read)
+  function announce(message) {
+    ui.announcer.textContent = "";
+    requestAnimationFrame(() => { ui.announcer.textContent = message; });
+  }
+
+  // Mobile: pulse the count on the closed bottom sheet
+  function bumpLogCount() {
+    ui.logCount.classList.remove("is-bumped");
+    void ui.logCount.offsetWidth;  // restart the animation
+    ui.logCount.classList.add("is-bumped");
+  }
+
+  // Mobile bottom sheet
+  function setSheet(open) {
+    ui.log.classList.toggle("is-open", open);
+    ui.logToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  const scrollBehavior = () => (reducedMotion.matches ? "auto" : "smooth");
 
   // ---------- Toasts ----------
   function el(tag, className, text) {
@@ -671,7 +725,8 @@
   function showReport() {
     renderReport();
     ui.report.hidden = false;
-    ui.report.scrollIntoView({ behavior: "smooth", block: "start" });
+    setSheet(false);
+    ui.report.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     ui.report.focus({ preventScroll: true });
   }
 
@@ -693,8 +748,10 @@
     ui.complete.hidden = true;
     ui.report.hidden = true;
     ui.toasts.textContent = "";
-    stage.scrollIntoView({ behavior: "smooth", block: "center" });
+    ui.intro.hidden = true;
+    stage.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
     canvas.focus({ preventScroll: true });
+    announce("New mission: all signals hidden again.");
   }
 
   // ---------- Loop ----------
@@ -711,9 +768,18 @@
 
   function startLoop() {
     if (rafId) return;
-    lastTs = 0;
+    lastTs = 0;  // so the first frame after a pause doesn't jump ahead
     rafId = requestAnimationFrame(frame);
   }
+
+  function stopLoop() {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+    state.keys.clear();
+  }
+
+  // Pause while the tab is hidden: no frames, and the game clock stops too
+  document.addEventListener("visibilitychange", () => (document.hidden ? stopLoop() : startLoop()));
 
   // ---------- Input ----------
   function pointerPx(e) {
@@ -727,20 +793,51 @@
     canvas.focus({ preventScroll: true });
   }
 
+  // Mouse: the scanner follows the cursor; click classifies.
+  // Touch: drag anywhere moves the scanner by the same amount (so a finger
+  // never hides it); a quick tap on a glowing signal classifies it.
+  let drag = null;
+
   canvas.addEventListener("pointermove", (e) => {
-    if (!state.started || e.pointerType === "touch") return;
-    const p = pointerPx(e);
-    state.target = toMap(p.x, p.y);
+    if (!state.started) return;
+    if (e.pointerType !== "touch") {
+      const p = pointerPx(e);
+      state.target = toMap(p.x, p.y);
+      return;
+    }
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) drag.moved = true;
+    if (!drag.moved) return;  // until then it may still be a tap
+    state.target = null;
+    state.scanner.u += (e.clientX - drag.lastX) / view.scale;
+    state.scanner.v += (e.clientY - drag.lastY) / view.scale;
+    drag.lastX = e.clientX;
+    drag.lastY = e.clientY;
   });
 
   canvas.addEventListener("pointerdown", (e) => {
     if (!state.started) return;
     canvas.focus({ preventScroll: true });
-    if (e.pointerType === "touch" || e.button !== 0) return;
+    if (e.pointerType === "touch") {
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, t: performance.now(), moved: false };
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
+    if (e.button !== 0) return;
     const p = pointerPx(e);
     state.target = toMap(p.x, p.y);
     tryClassify(p.x, p.y);
   });
+
+  canvas.addEventListener("pointerup", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved && performance.now() - drag.t < 400) {
+      const p = pointerPx(e);
+      tryClassify(p.x, p.y);
+    }
+    drag = null;
+  });
+  canvas.addEventListener("pointercancel", () => { drag = null; });
 
   canvas.addEventListener("keydown", (e) => {
     if (!state.started) return;
@@ -761,6 +858,16 @@
   ui.readLog.addEventListener("click", () => { ui.complete.hidden = true; showReport(); });
   ui.playAgainOverlay.addEventListener("click", resetGame);
   ui.playAgain.addEventListener("click", resetGame);
+
+  // "Skip to Mission Log": the complete resume, straight away
+  ui.skip.addEventListener("click", showReport);
+
+  ui.logToggle.addEventListener("click", () => setSheet(!ui.log.classList.contains("is-open")));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && ui.log.classList.contains("is-open")) setSheet(false);
+  });
+  // Leaving the mobile layout: close the sheet so it can't stay stuck open
+  sheetLayout.addEventListener("change", () => setSheet(false));
 
   // ---------- Init ----------
   ui.note.textContent = `${TOTAL} signals hidden · ${MAX_XP} XP to Mission Lead`;
