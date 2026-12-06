@@ -149,6 +149,16 @@
   }
 }
 
+/* Group heading inside the project list (Projects → course / side projects):
+   a .section-head stacked as eyebrow, heading, intro, then its divider.
+   No bottom margin: the first card's own padding gives the spacing. */
+.section-head--group {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0;
+}
+
 .project-body {
   display: flex;
   flex-direction: column;
