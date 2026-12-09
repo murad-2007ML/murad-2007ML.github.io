@@ -9,12 +9,13 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/island.css">
   <script src="js/main.js"></script>
-  <script src="js/resume-data.js" defer></script>
-  <script src="js/game.js" defer></script>
+  <script src="js/island/world.js" defer></script>
+  <script src="js/island/player.js" defer></script>
+  <script src="js/island/main.js" defer></script>
 </head>
-<body class="page-resume">
+<body class="page-island">
   <!-- ===== Shared navbar (keep identical on every page) ===== -->
   <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
@@ -32,91 +33,22 @@
   </header>
 
   <main class="container">
-    <section class="page-intro reveal">
+    <section class="page-intro">
       <p class="eyebrow">Resume</p>
-      <h1 class="page-title game-title">Caspian Scan</h1>
-      <p class="lead">Pilot a satellite scanner over the Caspian Sea. Hidden signals light up for a moment as the radar sweeps past them: classify each one to add it to the Mission Log.</p>
+      <h1 class="page-title island-title">Murad&rsquo;s Island</h1>
+      <p class="lead">A small top-down game. Walk around the island and visit six places to fill in my resume. It takes about two minutes.</p>
     </section>
 
-    <div class="game-toolbar">
-      <p class="game-toolbar-note" id="game-note">Find every signal to complete the mission</p>
-      <button type="button" class="btn" id="skip-to-log">Skip to Mission Log <span aria-hidden="true">&darr;</span></button>
-    </div>
-
-    <!-- ===== Game: map (canvas + HUD) and the Mission Log ===== -->
-    <section class="game" aria-label="Caspian Scan game">
-      <div class="game-stage" id="game-stage">
-        <canvas id="game-canvas" class="game-canvas" tabindex="0" role="application"
-          aria-label="Caspian Scan: a map of the Caspian Sea with a satellite scanner. Move the scanner to find hidden signals; each one you classify is added to the Mission Log."
-          aria-describedby="game-controls"></canvas>
-
-        <div class="hud hud--status">
-          <p class="hud-label">Rank</p>
-          <p class="hud-rank" id="hud-rank">Cadet</p>
-          <div class="xp-bar" aria-hidden="true"><span id="hud-xp-bar"></span></div>
-          <p class="hud-row"><span id="hud-xp">0 XP</span><span id="hud-found">0 / 0 signals</span></p>
-        </div>
-
-        <div class="hud hud--controls" id="game-controls">
-          <p class="hud-controls--pointer"><span class="hud-label">Move</span> <kbd>Mouse</kbd> <kbd>WASD</kbd> <kbd>Arrows</kbd></p>
-          <p class="hud-controls--pointer"><span class="hud-label">Classify</span> <kbd>Space</kbd> <kbd>Click</kbd></p>
-          <p class="hud-controls--touch"><span class="hud-label">Move</span> Drag</p>
-          <p class="hud-controls--touch"><span class="hud-label">Classify</span> Tap a glowing signal</p>
-        </div>
-
-        <div class="game-overlay" id="game-intro">
-          <div class="game-overlay-inner">
-            <p class="eyebrow">Mission briefing</p>
-            <h2>Find the signals</h2>
-            <p>The radar sweep reveals hidden signals for a moment. Move over a glowing one and classify it.</p>
-            <button type="button" class="btn btn-primary" id="start-mission">Start mission <span class="arrow" aria-hidden="true">&rarr;</span></button>
-          </div>
-        </div>
-
-        <div class="game-overlay" id="game-complete" hidden>
-          <div class="game-overlay-inner">
-            <p class="eyebrow">Full coverage</p>
-            <h2>Mission complete</h2>
-            <p>Every signal classified.</p>
-            <div class="btn-group">
-              <button type="button" class="btn btn-primary" id="read-log">Read the Mission Log <span aria-hidden="true">&darr;</span></button>
-              <button type="button" class="btn" id="play-again-overlay">Play again</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-      </div>
-
-      <aside class="mission-log" id="mission-log" aria-labelledby="log-title">
-        <div class="log-head">
-          <h2 class="log-title" id="log-title">Mission Log</h2>
-          <span class="log-count" id="log-count">0 / 0</span>
-          <button type="button" class="log-toggle" id="log-toggle" aria-controls="log-body" aria-expanded="false">
-            <span class="sr-only">Show or hide the Mission Log</span>
-          </button>
-        </div>
-        <div class="log-body" id="log-body"></div>
-      </aside>
-    </section>
-
-    <!-- ===== Full Mission Log: shown on "Skip" and when the mission is complete ===== -->
-    <section class="report section" id="report" tabindex="-1" aria-labelledby="report-title" hidden>
-      <div class="section-head section-head--group">
-        <p class="eyebrow" id="report-eyebrow">Mission Log</p>
-        <h2 id="report-title">Mission complete</h2>
-        <p class="report-stats" id="report-stats"></p>
-      </div>
-      <div class="report-body" id="report-body"></div>
-      <div class="btn-group report-actions">
-        <button type="button" class="btn" id="play-again">Play again</button>
+    <!-- ===== Game ===== -->
+    <section class="island" aria-label="Murad's Island game">
+      <div class="island-stage" id="island-stage">
+        <canvas id="island-canvas" class="island-canvas" tabindex="0" role="application"
+          aria-label="Murad's Island: a top-down map of a small island. Walk with WASD or the arrow keys."></canvas>
       </div>
     </section>
-
-    <p class="sr-only" id="game-announcer" aria-live="polite"></p>
 
     <noscript>
-      <p class="game-noscript">Caspian Scan needs JavaScript to run. My background is also on the <a href="about.html">About</a> page.</p>
+      <p class="island-noscript">Murad&rsquo;s Island needs JavaScript to run. My background is also on the <a href="about.html">About</a> page.</p>
     </noscript>
   </main>
 
