@@ -7,7 +7,7 @@
   --cream: #e9dfc9;                          /* same cream as the hero name */
   --display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   --stage-h: clamp(440px, 70vh, 640px);
-  --hud-bg: rgba(8, 8, 8, 0.78);
+  --hud-bg: rgba(8, 8, 8, 0.86);
   --gutter: clamp(1.25rem, 4vw, 2.5rem);     /* same as .container padding */
 }
 
@@ -191,6 +191,369 @@
   from { opacity: 0; transform: translateY(-8px); }
 }
 
+.toast--gem {
+  border-color: var(--accent-2-line);
+  color: var(--accent-2);
+}
+
+/* ---------- Toolbar above the stage ---------- */
+.island-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.island-toolbar .btn {
+  min-height: 2.75rem;
+}
+
+.island-journal-btn {
+  position: relative;
+  margin-left: auto;
+}
+
+.island-journal-btn kbd {
+  font-size: 0.7rem;
+}
+
+/* Dot when the journal has new entries */
+.island-journal-btn.has-news::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: absolute;
+  top: 0.75rem;
+  z-index: 3;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--hud-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+.hud-title {
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.hud-title span {
+  color: var(--cream);
+}
+
+.hud-quest {
+  left: 0.75rem;
+}
+
+.quest-list {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+
+.quest-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--faint);
+}
+
+.quest-check {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+}
+
+.quest-list li.is-done {
+  color: var(--text);
+}
+
+.quest-list li.is-done .quest-check {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+
+.hud-gems {
+  right: 0.75rem;
+  text-align: right;
+}
+
+.gem-slots {
+  list-style: none;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 12px);
+  gap: 6px 8px;
+  justify-content: end;
+}
+
+.gem-slot {
+  width: 10px;
+  height: 10px;
+  margin: 1px;
+  transform: rotate(45deg);
+  border: 1px solid var(--faint);
+}
+
+.gem-slot.is-found {
+  background: var(--gem);
+  border-color: var(--gem);
+  box-shadow: 0 0 8px var(--gem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gem-slot.is-found {
+    animation: gem-pop 0.4s var(--ease);
+  }
+}
+
+@keyframes gem-pop {
+  from { transform: rotate(45deg) scale(1.8); }
+}
+
+/* ---------- First-time hint ---------- */
+.island-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 2;
+  transform: translateX(-50%);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--hud-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.island-hint.is-gone {
+  opacity: 0;
+}
+
+.island-hint kbd {
+  font-size: 0.7rem;
+}
+
+/* ---------- Journal (modal) ---------- */
+.journal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.journal[hidden] {
+  display: none;
+}
+
+.journal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 4, 4, 0.75);
+}
+
+.journal-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(46rem, 100%);
+  max-height: min(88vh, 52rem);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.journal-panel:focus {
+  outline: none;
+}
+
+.journal-panel:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journal-panel {
+    animation: journal-in 0.3s var(--ease);
+  }
+}
+
+@keyframes journal-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.journal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 1.5rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.journal-title {
+  margin-top: 0.35rem;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 2.75rem;
+  letter-spacing: 0.02em;
+  line-height: 0.9;
+  color: var(--cream);
+}
+
+.journal-progress {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.journal-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.journal-close:hover {
+  color: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.journal-body {
+  overflow-y: auto;
+  padding: 0.5rem 1.5rem 1.75rem;
+  overscroll-behavior: contain;
+}
+
+.journal-section {
+  padding-top: 1.25rem;
+}
+
+.journal-section h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.journal-count {
+  letter-spacing: 0.06em;
+  color: var(--faint);
+}
+
+.journal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.journal-list li {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.journal-list strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.journal .is-locked {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+.journal-group + .journal-group {
+  margin-top: 0.85rem;
+}
+
+.journal-group h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.journal-tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.journal-tags li {
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-2);
+  background: var(--accent-2-soft);
+  border: 1px solid var(--accent-2-line);
+  border-radius: 999px;
+}
+
+.journal-tags li.is-locked {
+  color: var(--faint);
+  background: none;
+  border-color: var(--border-strong);
+  border-style: dashed;
+}
+
+body.journal-open {
+  overflow: hidden;
+}
+
 /* ---------- Mobile: the stage runs edge to edge ---------- */
 @media (max-width: 720px) {
   .page-island {
@@ -207,5 +570,53 @@
     margin-inline: calc(-1 * var(--gutter));
     border-inline: 0;
     border-radius: 0;
+  }
+
+  /* Compact HUD: counts only, toasts below it */
+  .hud {
+    top: 0.5rem;
+    padding: 0.45rem 0.6rem;
+  }
+
+  .hud-quest { left: 0.5rem; }
+  .hud-gems { right: 0.5rem; }
+
+  .quest-list {
+    display: none;
+  }
+
+  .gem-slots {
+    grid-template-columns: repeat(6, 10px);
+    gap: 4px 5px;
+  }
+
+  .gem-slot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .toasts {
+    top: 4.75rem;
+  }
+
+  .journal {
+    padding: 0;
+    place-items: end stretch;
+  }
+
+  .journal-panel {
+    width: 100%;
+    max-height: 92vh;
+    border-inline: 0;
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+
+  .journal-head {
+    padding: 1.25rem 1.25rem 1rem;
+  }
+
+  .journal-body {
+    padding: 0.25rem 1.25rem 1.5rem;
   }
 }

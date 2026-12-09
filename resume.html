@@ -43,9 +43,25 @@
 
     <!-- ===== Game ===== -->
     <section class="island" aria-label="Murad's Island game">
+      <div class="island-toolbar">
+        <button type="button" class="btn island-journal-btn" id="open-journal" aria-haspopup="dialog">Journal <kbd aria-hidden="true">J</kbd></button>
+      </div>
+
       <div class="island-stage" id="island-stage">
         <canvas id="island-canvas" class="island-canvas" tabindex="0" role="application"
           aria-label="Murad's Island: a top-down map of a small island. Walk with WASD or the arrow keys and press E near a building to read about it."></canvas>
+
+        <!-- HUD -->
+        <div class="hud hud-quest">
+          <p class="hud-title">Explore the island: <span id="quest-count">0/6</span> places</p>
+          <ul class="quest-list" id="quest-list"></ul>
+        </div>
+        <div class="hud hud-gems">
+          <p class="hud-title">Skills <span id="gem-count">0/12</span></p>
+          <ul class="gem-slots" id="gem-slots" aria-hidden="true"></ul>
+        </div>
+
+        <p class="island-hint" id="island-hint"><kbd>WASD</kbd> to walk · <kbd>E</kbd> to interact · <kbd>J</kbd> journal</p>
 
         <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
@@ -61,6 +77,22 @@
         </div>
       </div>
     </section>
+
+    <!-- ===== Journal: the readable resume ===== -->
+    <div class="journal" id="journal" hidden>
+      <div class="journal-backdrop" data-journal-close></div>
+      <div class="journal-panel" role="dialog" aria-modal="true" aria-labelledby="journal-title" tabindex="-1">
+        <div class="journal-head">
+          <div>
+            <p class="eyebrow">Murad&rsquo;s Island</p>
+            <h2 class="journal-title" id="journal-title">Journal</h2>
+            <p class="journal-progress"></p>
+          </div>
+          <button type="button" class="journal-close" data-journal-close>Close <kbd aria-hidden="true">Esc</kbd></button>
+        </div>
+        <div class="journal-body"></div>
+      </div>
+    </div>
 
     <noscript>
       <p class="island-noscript">Murad&rsquo;s Island needs JavaScript to run. My background is also on the <a href="about.html">About</a> page.</p>

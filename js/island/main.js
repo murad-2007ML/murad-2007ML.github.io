@@ -24,6 +24,9 @@
     score: null,         // scoreboard text
     scoreAnim: null,
     near: null,          // interaction spot the player is standing at
+    gems: new Set(),     // indexes of skill gems collected
+    journalAll: false,   // journal shows everything (skip / game complete)
+    moved: 0,            // px walked, to retire the first-time hint
     t: 0,                // animation clock (s)
   };
 
@@ -32,8 +35,31 @@
   const cam = { x: 0, y: 0 };
   const view = { scale: 1, w: 0, h: 0 };
 
+  const T = World.TILE;
+  const gems = World.GEM_SPOTS.map(([col, row], i) => ({
+    i,
+    name: DATA.gems[i],
+    color: World.GEM_COLORS[i],
+    x: (col + 0.5) * T,
+    y: (row + 0.5) * T + 4,
+  }));
+  const sparks = [];
+
   const dialogue = UI.createDialogue(document.getElementById("dialogue"), () => state.reduced);
   const toast = UI.createToasts(document.getElementById("toasts"));
+  const hud = UI.createHud(DATA, World.GEM_COLORS);
+  const journal = UI.createJournal(document.getElementById("journal"), DATA, () => ({
+    unlocked: state.unlocked,
+    gems: state.gems,
+    all: state.journalAll,
+  }));
+  const journalButton = document.getElementById("open-journal");
+  const hint = document.getElementById("island-hint");
+
+  journalButton.addEventListener("click", () => {
+    journal.show();
+    journalButton.classList.remove("has-news");
+  });
 
   reducedQuery.addEventListener("change", (e) => {
     state.reduced = e.matches;
@@ -72,7 +98,18 @@
   }
 
   document.addEventListener("keydown", (e) => {
-    if (!onScreen || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+
+    // While the journal is open, only J and Esc (to close it) belong to the game
+    if (journal.open) {
+      if (e.key === "Escape" || e.code === "KeyJ") {
+        e.preventDefault();
+        journal.hide();
+      }
+      return;
+    }
+
+    if (!onScreen) return;
     if (MOVE_KEYS[e.code]) {
       keys.add(e.code);
       e.preventDefault();
@@ -83,6 +120,11 @@
     if (e.code === "KeyE" || (e.key === "Enter" && !isControl(e.target))) {
       e.preventDefault();
       interact();
+    } else if (e.code === "KeyJ") {
+      e.preventDefault();
+      keys.clear();
+      journal.show();
+      journalButton.classList.remove("has-news");
     } else if (e.key === "Escape" && dialogue.open) {
       dialogue.close();
     }
@@ -95,7 +137,7 @@
   window.addEventListener("blur", () => keys.clear());
 
   function readInput() {
-    if (dialogue.open) return { x: 0, y: 0, run: false };
+    if (dialogue.open || journal.open) return { x: 0, y: 0, run: false };
     let x = 0, y = 0;
     keys.forEach((k) => {
       if (MOVE_KEYS[k]) {
@@ -168,18 +210,61 @@
     if (!info) return;
 
     state.read.add(id);
+    const before = state.unlocked.size;
     (info.unlocks || []).forEach((entry) => state.unlocked.add(entry));
+    const journalChanged = state.unlocked.size > before;
     if (info.scoreboard) startScoreboard(info.scoreboard);
 
     const placeIsNew = info.place && !state.visited.has(info.place);
-    if (placeIsNew) state.visited.add(info.place);
+    if (placeIsNew) {
+      state.visited.add(info.place);
+      hud.setPlaces(state.visited);
+    }
+    hideHint();
 
     dialogue.show(info.title, info.lines, () => {
       if (placeIsNew) {
         const place = DATA.places.find((p) => p.id === info.place);
         toast(`Visited ${place.name} · ${state.visited.size}/${DATA.places.length}`, "place");
+      } else if (journalChanged) {
+        toast("Journal updated · press J");
+      }
+      if (journalChanged) journalButton.classList.add("has-news");
+    });
+  }
+
+  // ---------- Skill gems ----------
+  function collectGems() {
+    gems.forEach((gem) => {
+      if (state.gems.has(gem.i)) return;
+      if (Math.hypot(player.x - gem.x, player.y - gem.y) > 18) return;
+      state.gems.add(gem.i);
+      hud.setGems(state.gems);
+      if (journal.open) journal.render();
+      toast(`Skill found: ${gem.name} · ${state.gems.size}/${gems.length}`, "gem");
+      if (!state.reduced) {
+        for (let k = 0; k < 10; k++) {
+          const a = (k / 10) * Math.PI * 2;
+          sparks.push({ x: gem.x, y: gem.y - 8, vx: Math.cos(a) * 60, vy: Math.sin(a) * 60 - 20, life: 0, color: gem.color });
+        }
       }
     });
+  }
+
+  function updateSparks(dt) {
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.life += dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += 120 * dt;
+      if (s.life > 0.5) sparks.splice(i, 1);
+    }
+  }
+
+  // ---------- First-time hint ----------
+  function hideHint() {
+    if (hint && !hint.hidden) hint.classList.add("is-gone");
   }
 
   // The School No. 115 scoreboard counts up to the exam score
@@ -205,7 +290,12 @@
   // ---------- Update ----------
   function update(dt) {
     state.t += dt;
+    const before = { x: player.x, y: player.y };
     Player.update(player, readInput(), dt, world, state.reduced);
+    state.moved += Math.hypot(player.x - before.x, player.y - before.y);
+    if (state.moved > 260) hideHint();
+    collectGems();
+    updateSparks(dt);
     updateCamera(dt);
     state.near = dialogue.open ? null : findNear();
     dialogue.update(dt);
@@ -236,15 +326,48 @@
     // Depth-sorted scene: everything with a lower base y is drawn first
     const scene = world.drawables.filter((d) => d.box[0] < vx1 && d.box[2] > vx0 && d.box[1] < vy1 && d.box[3] > vy0);
     scene.push({ type: "player", y: player.y });
+    gems.forEach((gem) => {
+      if (!state.gems.has(gem.i) && gem.x > vx0 && gem.x < vx1 && gem.y > vy0 && gem.y < vy1 + 16) scene.push({ type: "gem", gem, y: gem.y });
+    });
     scene.sort((a, b) => a.y - b.y);
 
     Player.drawDust(ctx, player);
     scene.forEach((d) => {
       if (d.type === "player") Player.draw(ctx, player);
+      else if (d.type === "gem") World.drawGem(ctx, d.gem.x, d.gem.y, d.gem.color, state.t, state.reduced, d.gem.i);
       else World.drawEntity(ctx, d, state.t, state);
     });
 
+    sparks.forEach((s) => {
+      ctx.globalAlpha = 1 - s.life / 0.5;
+      ctx.fillStyle = s.color;
+      ctx.fillRect(Math.round(s.x), Math.round(s.y), 2, 2);
+    });
+    ctx.globalAlpha = 1;
+
     if (state.near) World.drawPrompt(ctx, state.near.ax, state.near.ay, state.t, state.reduced);
+
+    // Screen space: arrow to the nearest place not visited yet
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const target = nearestUnvisited();
+    if (target && !dialogue.open) {
+      UI.drawGuideArrow(ctx, target.x * s + ox, target.y * s + oy, canvas.width, canvas.height, view.dpr, state.t, state.reduced);
+    }
+  }
+
+  function nearestUnvisited() {
+    let best = null;
+    let bestDist = Infinity;
+    DATA.places.forEach((place) => {
+      if (state.visited.has(place.id)) return;
+      const p = World.PLACE_POINTS[place.id];
+      const d = Math.hypot(p.x - player.x, p.y - player.y);
+      if (d < bestDist) {
+        best = p;
+        bestDist = d;
+      }
+    });
+    return best;
   }
 
   // ---------- Loop ----------
@@ -276,6 +399,8 @@
   // Pause while the tab is hidden
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
 
+  hud.setPlaces(state.visited);
+  hud.setGems(state.gems);
   resize();
   start();
 })();

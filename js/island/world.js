@@ -588,6 +588,25 @@
     text(g, "E", px + 8, py + 7, 9, "#1b1f27");
   }
 
+  // Skill gem: a small faceted diamond that bobs above its tile
+  const GEM_ROWS = [4, 8, 12, 12, 8, 4];
+  function drawGem(g, x, y, color, t, reduced, i) {
+    const bob = reduced ? 0 : Math.round(Math.sin(t * 3 + i * 1.7) * 1.5) * 2;
+    const top = Math.round(y) - 14 + bob;
+    const cx = Math.round(x);
+    rect(g, "rgba(10,25,15,0.3)", cx - 4 + (bob ? 0 : -2), Math.round(y) + 2, bob ? 8 : 12, 2);
+    GEM_ROWS.forEach((w, r) => rect(g, "#1b1f27", cx - w / 2 - 2, top + r * 2 - (r === 0 ? 2 : 0), w + 4, r === 0 ? 4 : 2));
+    rect(g, "#1b1f27", cx - 2, top + 12, 4, 2);
+    GEM_ROWS.forEach((w, r) => {
+      rect(g, color, cx - w / 2, top + r * 2, w, 2);
+      rect(g, r < 2 ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.2)", r < 2 ? cx - w / 2 : cx, top + r * 2, w / 2, 2);
+    });
+    if (!reduced && Math.sin(t * 2 + i * 2.3) > 0.92) {
+      rect(g, "#ffffff", cx + 6, top - 4, 2, 6);
+      rect(g, "#ffffff", cx + 4, top - 2, 6, 2);
+    }
+  }
+
   // ---------- Collision ----------
   function buildSolids(world) {
     const solid = new Array(COLS * ROWS).fill(0);
@@ -733,6 +752,6 @@
     TILE, COLS, ROWS, W, H, T,
     BUILDINGS, PROPS, GEM_SPOTS, GEM_COLORS, SPAWN, PLACE_POINTS,
     hash, rect, blob, text, sprite,
-    create, isBlocked, drawWaves, drawEntity, drawPrompt,
+    create, isBlocked, drawWaves, drawEntity, drawPrompt, drawGem,
   };
 })();
