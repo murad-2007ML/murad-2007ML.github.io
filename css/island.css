@@ -55,6 +55,142 @@
   color: var(--muted);
 }
 
+/* ---------- Dialogue ---------- */
+.dialogue {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 4;
+  width: min(44rem, calc(100% - 2rem));
+  transform: translateX(-50%);
+  padding: 1rem 1.25rem 0.9rem;
+  background: rgba(8, 8, 8, 0.92);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 4px rgba(8, 8, 8, 0.5), 0 12px 30px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.dialogue[hidden] {
+  display: none;
+}
+
+.dialogue-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.dialogue-name {
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+.dialogue-count {
+  font-size: 0.7rem;
+  color: var(--faint);
+}
+
+.dialogue-text {
+  min-height: 3.4em;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.dialogue-next {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0 auto;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.dialogue-next:hover {
+  color: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+.dialogue.is-done .dialogue-next {
+  color: var(--text);
+  border-color: var(--accent-2);
+}
+
+/* Keyboard key chip, used in the dialogue, hint and journal */
+.island kbd,
+.journal kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0.05em 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--bg);
+  background: var(--cream);
+  border-radius: 3px;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Toasts (places visited, skills found) ---------- */
+.toasts {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--hud-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  transition: opacity 0.4s, transform 0.4s var(--ease);
+}
+
+.toast--place {
+  border-color: var(--accent);
+  color: var(--cream);
+}
+
+.toast.is-leaving {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 0.35s var(--ease);
+  }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+
 /* ---------- Mobile: the stage runs edge to edge ---------- */
 @media (max-width: 720px) {
   .page-island {

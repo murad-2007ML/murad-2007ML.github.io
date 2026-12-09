@@ -626,6 +626,37 @@
     return false;
   }
 
+  // ---------- Interaction spots ----------
+  // x/y: where the player's feet must be (within r px); ax/ay: where the
+  // floating "E" prompt is drawn.
+  const PROMPT_TOP = { signpost: 0, kiosk: -2, trophy: -16, statue: -4, board: -8 };
+
+  function buildInteractables() {
+    const list = [];
+    BUILDINGS.forEach((b) => {
+      if (b.id === "lab") return; // the Lab is visited through its kiosks
+      const x = (b.door + b.doorW / 2) * TILE;
+      const bottom = (b.y + b.h) * TILE;
+      list.push({ id: b.id, x, y: bottom + 14, r: 38, ax: x, ay: bottom - (b.wall > 1 ? 40 : 26) - 4 });
+    });
+    PROPS.forEach((p) => {
+      if (!(p.kind in PROMPT_TOP)) return;
+      const x = (p.col + 0.5) * TILE;
+      list.push({ id: p.id, x, y: (p.row + 1) * TILE + 14, r: 32, ax: x, ay: p.row * TILE + PROMPT_TOP[p.kind] });
+    });
+    return list;
+  }
+
+  // Where the guide arrow points for each quest place
+  const PLACE_POINTS = {
+    ada: { x: 20 * TILE, y: 7.5 * TILE },
+    school: { x: 9 * TILE, y: 20.5 * TILE },
+    holberton: { x: 31.5 * TILE, y: 17.5 * TILE },
+    seasentry: { x: 24.5 * TILE, y: 24.5 * TILE },
+    lab: { x: 6.5 * TILE, y: 13.5 * TILE },
+    arena: { x: 29.5 * TILE, y: 8.5 * TILE },
+  };
+
   // ---------- Build the world ----------
   function create(options) {
     const reduced = !!(options && options.reduced);
@@ -664,6 +695,7 @@
 
     world.solid = buildSolids(world);
     world.terrain = drawTerrain(world, reduced);
+    world.interactables = buildInteractables();
 
     // Everything that is y-sorted with the player, by the y of its base
     world.drawables = [
@@ -699,7 +731,7 @@
 
   Island.World = {
     TILE, COLS, ROWS, W, H, T,
-    BUILDINGS, PROPS, GEM_SPOTS, GEM_COLORS, SPAWN,
+    BUILDINGS, PROPS, GEM_SPOTS, GEM_COLORS, SPAWN, PLACE_POINTS,
     hash, rect, blob, text, sprite,
     create, isBlocked, drawWaves, drawEntity, drawPrompt,
   };

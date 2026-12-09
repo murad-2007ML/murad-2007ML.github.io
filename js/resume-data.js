@@ -1,131 +1,199 @@
 // ==========================================================================
-// resume-data.js — all content for Caspian Scan (resume.html)
-// Edit the resume here; js/game.js only reads this object.
-// Each signal is shown as "title — detail" ("title: detail" for skills).
+// resume-data.js — all content for Murad's Island (resume.html)
+// Edit the resume here; the js/island/ files only read this object.
+//
+// interactions: what each building / prop says (keyed by the prop ids in
+//   js/island/world.js). `place` is the quest place it counts towards;
+//   `unlocks` lists journal entry ids it reveals.
+// journal: the readable resume. Entries stay "??? — keep exploring" until
+//   something unlocks them (or the game is skipped / completed).
 // ==========================================================================
 window.RESUME_DATA = {
-  xpPerSignal: 10,
-
-  categories: [
-    { id: "education", label: "Education", code: "EDU" },
-    { id: "experience", label: "Experience", code: "EXP" },
-    { id: "projects", label: "Projects", code: "PRJ" },
-    { id: "hackathons", label: "Hackathons", code: "HCK" },
-    { id: "skills", label: "Skills", code: "SKL", separator: ": " },
+  places: [
+    { id: "ada", name: "ADA University" },
+    { id: "school", name: "School No. 115" },
+    { id: "holberton", name: "Holberton School" },
+    { id: "seasentry", name: "SeaSentry Station" },
+    { id: "lab", name: "Project Lab" },
+    { id: "arena", name: "Hackathon Arena" },
   ],
 
-  signals: [
-    // ----- Education -----
-    {
-      category: "education",
-      title: "ADA University",
-      detail: "BSc Information Technologies (Expected 2030)",
+  interactions: {
+    sign: {
+      title: "Signpost",
+      lines: [
+        "Welcome to my island! I'm Murad, an IT student building AI for real problems. Explore to learn about me.",
+      ],
+      unlocks: ["lang-az", "lang-en"],
     },
-    {
-      category: "education",
-      title: "Holon Institute of Technology",
-      detail: "VISTAR Center program (Jul–Sep 2026): AI, Deep Tech and satellite technologies",
+
+    ada: {
+      place: "ada",
+      title: "ADA University · Education",
+      lines: [
+        "I study BSc Information Technologies at ADA University in Baku — expected graduation 2030.",
+        "In summer 2026 I joined the VISTAR program at Holon Institute of Technology: AI, Deep Tech and satellite technologies.",
+      ],
+      unlocks: ["edu-ada", "edu-hit"],
     },
-    {
-      category: "education",
+
+    school: {
+      place: "school",
+      title: "School No. 115",
+      lines: [
+        "My university entrance exam score: 686.1 out of 700. I graduated with 2 Certificates of Distinction.",
+      ],
+      unlocks: ["edu-115"],
+      scoreboard: { value: 686.1, max: 700 },
+    },
+
+    holberton: {
+      place: "holberton",
       title: "Holberton School",
-      detail: "Machine Learning Program, 100% scholarship",
-    },
-    {
-      category: "education",
-      title: "Secondary School No. 115",
-      detail: "entrance exam 686.1/700, 2 Certificates of Distinction",
-      flags: ["topScore"],
+      lines: [
+        "I joined Holberton's Machine Learning Program on a 100% scholarship.",
+        "Since November 2026 I'm a Machine Learning Mentor Assistant here, helping students with ML concepts, projects and debugging.",
+      ],
+      unlocks: ["edu-holberton", "exp-holberton"],
     },
 
-    // ----- Experience -----
-    {
-      category: "experience",
-      title: "SeaSentry",
-      detail: "CEO & Machine Learning Engineer (2026 – Present): satellite oil spill detection from Sentinel-1 SAR imagery; Azerbaijan Startup School; Creative Shock 2026 world finalist",
-    },
-    {
-      category: "experience",
-      title: "Holberton School Azerbaijan",
-      detail: "Machine Learning Mentor Assistant (Nov 2026 – Present)",
-    },
-
-    // ----- Projects -----
-    {
-      category: "projects",
-      title: "AzSL",
-      detail: "built and improved the alphabet recognition model (85% accuracy)",
-    },
-    {
-      category: "projects",
-      title: "Machine Learning & Data",
-      detail: "house price prediction, TEDx prediction, urban planning with computer vision",
-    },
-    {
-      category: "projects",
-      title: "Algorithmic Problem Solving",
-      detail: "C++ (LeetCode, CSES, Codeforces)",
+    seasentry: {
+      place: "seasentry",
+      title: "SeaSentry Station",
+      lines: [
+        "I'm CEO & Machine Learning Engineer at SeaSentry.",
+        "We detect oil spills in the Caspian Sea from Sentinel-1 satellite radar images, combining AI with specialist review.",
+        "SeaSentry was selected for Azerbaijan Startup School and named a Creative Shock 2026 world finalist.",
+      ],
+      unlocks: ["exp-seasentry"],
     },
 
-    // ----- Hackathons -----
-    {
-      category: "hackathons",
-      title: "YUNEX 2026",
-      detail: "5th place (BƏRƏKƏT)",
-      flags: ["podium"],
+    kiosk1: {
+      place: "lab",
+      title: "Project Lab · Kiosk 1",
+      lines: [
+        "AzSL: Azerbaijani Sign Language recognition. I built and improved the alphabet model, reaching 85% accuracy.",
+      ],
+      unlocks: ["prj-azsl"],
     },
-    {
-      category: "hackathons",
-      title: "AZCON Holding Hackathon",
-      detail: "3rd place (urban planning)",
-      flags: ["podium"],
+    kiosk2: {
+      place: "lab",
+      title: "Project Lab · Kiosk 2",
+      lines: [
+        "Machine Learning & Data: house price prediction, TEDx prediction and urban planning with computer vision.",
+      ],
+      unlocks: ["prj-ml"],
     },
-    {
-      category: "hackathons",
-      title: "AzTU GameTech Bootcamp & Hackathon",
-      detail: "Game Designer & Unity Developer",
-    },
-    {
-      category: "hackathons",
-      title: "AI4Cyber, AI4Business, Google Developer Groups hackathons",
+    kiosk3: {
+      place: "lab",
+      title: "Project Lab · Kiosk 3",
+      lines: [
+        "Algorithms in C++: LeetCode, CSES and Codeforces, practising ICPC-style problems.",
+      ],
+      unlocks: ["prj-algo"],
     },
 
-    // ----- Skills (one signal per group) -----
+    trophy5: {
+      place: "arena",
+      title: "Hackathon Arena · Trophy 5",
+      lines: [
+        "YUNEX 2026: 5th place out of 20 finalist teams with BƏRƏKƏT, an AI WhatsApp platform for farmers, buyers and carriers.",
+      ],
+      unlocks: ["hck-yunex"],
+    },
+    trophy3: {
+      place: "arena",
+      title: "Hackathon Arena · Trophy 3",
+      lines: [
+        "AZCON Holding Hackathon: 3rd place with an urban planning platform using satellite data and ML.",
+      ],
+      unlocks: ["hck-azcon"],
+    },
+    statue: {
+      place: "arena",
+      title: "Hackathon Arena · Controller statue",
+      lines: [
+        "AzTU GameTech Bootcamp: I made a thriller game as Game Designer and Unity Developer.",
+      ],
+      unlocks: ["hck-aztu"],
+    },
+    board: {
+      place: "arena",
+      title: "Hackathon Arena · Board",
+      lines: [
+        "Also competed in AI4Cyber, AI4Business and Google Developer Groups hackathons.",
+      ],
+      unlocks: ["hck-more"],
+    },
+  },
+
+  // Skill gems, in the order they sit on the map (see GEM_SPOTS in world.js)
+  gems: [
+    "Python", "C++", "SQL", "TensorFlow", "Scikit-Learn", "NumPy",
+    "Pandas", "Computer Vision", "Git", "Linux", "MongoDB", "Unity",
+  ],
+
+  journal: [
     {
-      category: "skills",
-      title: "Programming",
-      detail: "Python, C++, SQL, DSA, OOP",
+      id: "education",
+      label: "Education",
+      entries: [
+        { id: "edu-ada", title: "ADA University", detail: "BSc Information Technologies (Expected 2030)" },
+        { id: "edu-hit", title: "Holon Institute of Technology", detail: "VISTAR Center program (Jul–Sep 2026): AI, Deep Tech and satellite technologies" },
+        { id: "edu-holberton", title: "Holberton School", detail: "Machine Learning Program, 100% scholarship" },
+        { id: "edu-115", title: "Secondary School No. 115", detail: "entrance exam 686.1/700, 2 Certificates of Distinction" },
+      ],
     },
     {
-      category: "skills",
-      title: "ML & Data",
-      detail: "TensorFlow, Scikit-Learn, NumPy, Pandas, Matplotlib, Seaborn",
+      id: "experience",
+      label: "Experience",
+      entries: [
+        { id: "exp-seasentry", title: "SeaSentry", detail: "CEO & Machine Learning Engineer (2026 – Present): satellite oil spill detection from Sentinel-1 SAR imagery; Azerbaijan Startup School; Creative Shock 2026 world finalist" },
+        { id: "exp-holberton", title: "Holberton School Azerbaijan", detail: "Machine Learning Mentor Assistant (Nov 2026 – Present)" },
+      ],
     },
     {
-      category: "skills",
-      title: "Tools",
-      detail: "Git, GitHub, Linux, MySQL, MongoDB, Unity",
+      id: "projects",
+      label: "Projects",
+      entries: [
+        { id: "prj-azsl", title: "AzSL", detail: "built and improved the alphabet recognition model (85% accuracy)" },
+        { id: "prj-ml", title: "Machine Learning & Data", detail: "house price prediction, TEDx prediction, urban planning with computer vision" },
+        { id: "prj-algo", title: "Algorithmic Problem Solving", detail: "C++ (LeetCode, CSES, Codeforces)" },
+      ],
     },
     {
-      category: "skills",
-      title: "Languages",
-      detail: "Azerbaijani (Native), English (B2)",
+      id: "hackathons",
+      label: "Hackathons",
+      entries: [
+        { id: "hck-yunex", title: "YUNEX 2026", detail: "5th place (BƏRƏKƏT)" },
+        { id: "hck-azcon", title: "AZCON Holding Hackathon", detail: "3rd place (urban planning)" },
+        { id: "hck-aztu", title: "AzTU GameTech Bootcamp & Hackathon", detail: "Game Designer & Unity Developer" },
+        { id: "hck-more", title: "AI4Cyber, AI4Business, Google Developer Groups hackathons" },
+      ],
+    },
+    {
+      id: "skills",
+      label: "Skills",
+      // A group appears once one of its gems is found; gem skills show as
+      // "???" until collected, the others appear with the group.
+      groups: [
+        { label: "Programming", items: ["Python", "C++", "SQL", "DSA", "OOP"] },
+        { label: "ML & Data", items: ["TensorFlow", "Scikit-Learn", "NumPy", "Pandas", "Computer Vision", "Matplotlib", "Seaborn"] },
+        { label: "Tools", items: ["Git", "GitHub", "Linux", "MySQL", "MongoDB", "Unity"] },
+      ],
+    },
+    {
+      id: "languages",
+      label: "Languages",
+      entries: [
+        { id: "lang-az", title: "Azerbaijani", detail: "Native" },
+        { id: "lang-en", title: "English", detail: "B2" },
+      ],
     },
   ],
 
-  // Ranks unlock at a share of the total XP
-  ranks: [
-    { name: "Cadet", at: 0 },
-    { name: "Analyst", at: 0.4 },
-    { name: "Specialist", at: 0.7 },
-    { name: "Mission Lead", at: 1 },
-  ],
-
-  // Unlock rules live in game.js, keyed by id
-  achievements: [
-    { id: "first", title: "First contact", text: "Classified your first signal." },
-    { id: "topScore", title: "Top score", text: "Found the 686.1/700 signal." },
-    { id: "podium", title: "Podium", text: "Found both hackathon placements." },
-    { id: "full", title: "Full coverage", text: "Every signal classified." },
-  ],
+  links: {
+    projects: "projects.html",
+    linkedin: "https://www.linkedin.com/in/muraddhuseynov/",
+  },
 };

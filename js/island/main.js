@@ -6,10 +6,11 @@
   "use strict";
 
   const Island = window.Island || {};
-  const { World, Player } = Island;
+  const { World, Player, UI } = Island;
+  const DATA = window.RESUME_DATA;
   const canvas = document.getElementById("island-canvas");
   const stage = document.getElementById("island-stage");
-  if (!canvas || !stage || !World || !Player) return;
+  if (!canvas || !stage || !World || !Player || !UI || !DATA) return;
 
   const ctx = canvas.getContext("2d");
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -17,15 +18,22 @@
   // ---------- State ----------
   const state = {
     reduced: reducedQuery.matches,
-    read: new Set(),   // interactions read (kiosk screens show a check)
-    score: null,       // scoreboard text
-    t: 0,              // animation clock (s)
+    read: new Set(),     // interactions read (kiosk screens show a check)
+    visited: new Set(),  // quest places visited
+    unlocked: new Set(), // journal entries revealed
+    score: null,         // scoreboard text
+    scoreAnim: null,
+    near: null,          // interaction spot the player is standing at
+    t: 0,                // animation clock (s)
   };
 
   let world = World.create({ reduced: state.reduced });
   const player = Player.create(World.SPAWN.x, World.SPAWN.y);
   const cam = { x: 0, y: 0 };
   const view = { scale: 1, w: 0, h: 0 };
+
+  const dialogue = UI.createDialogue(document.getElementById("dialogue"), () => state.reduced);
+  const toast = UI.createToasts(document.getElementById("toasts"));
 
   reducedQuery.addEventListener("change", (e) => {
     state.reduced = e.matches;
@@ -58,6 +66,11 @@
     return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
   }
 
+  // Enter on a focused button or link belongs to that control
+  function isControl(el) {
+    return el && el.closest && el.closest("button, a, summary, [role='button']");
+  }
+
   document.addEventListener("keydown", (e) => {
     if (!onScreen || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
     if (MOVE_KEYS[e.code]) {
@@ -65,6 +78,14 @@
       e.preventDefault();
     }
     if (e.key === "Shift") keys.add("Shift");
+    if (e.repeat) return;
+
+    if (e.code === "KeyE" || (e.key === "Enter" && !isControl(e.target))) {
+      e.preventDefault();
+      interact();
+    } else if (e.key === "Escape" && dialogue.open) {
+      dialogue.close();
+    }
   });
 
   document.addEventListener("keyup", (e) => {
@@ -74,6 +95,7 @@
   window.addEventListener("blur", () => keys.clear());
 
   function readInput() {
+    if (dialogue.open) return { x: 0, y: 0, run: false };
     let x = 0, y = 0;
     keys.forEach((k) => {
       if (MOVE_KEYS[k]) {
@@ -121,11 +143,73 @@
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
   else window.addEventListener("resize", resize);
 
+  // ---------- Interactions ----------
+  function findNear() {
+    let best = null;
+    let bestDist = Infinity;
+    world.interactables.forEach((spot) => {
+      const d = Math.hypot(player.x - spot.x, player.y - spot.y);
+      if (d <= spot.r && d < bestDist) {
+        best = spot;
+        bestDist = d;
+      }
+    });
+    return best;
+  }
+
+  function interact() {
+    if (dialogue.open) {
+      dialogue.advance();
+      return;
+    }
+    if (!state.near) return;
+    const id = state.near.id;
+    const info = DATA.interactions[id];
+    if (!info) return;
+
+    state.read.add(id);
+    (info.unlocks || []).forEach((entry) => state.unlocked.add(entry));
+    if (info.scoreboard) startScoreboard(info.scoreboard);
+
+    const placeIsNew = info.place && !state.visited.has(info.place);
+    if (placeIsNew) state.visited.add(info.place);
+
+    dialogue.show(info.title, info.lines, () => {
+      if (placeIsNew) {
+        const place = DATA.places.find((p) => p.id === info.place);
+        toast(`Visited ${place.name} · ${state.visited.size}/${DATA.places.length}`, "place");
+      }
+    });
+  }
+
+  // The School No. 115 scoreboard counts up to the exam score
+  function startScoreboard(board) {
+    if (state.scoreAnim || state.score) return;
+    if (state.reduced) {
+      state.score = board.value.toFixed(1);
+      return;
+    }
+    state.scoreAnim = { t: 0, duration: 1.6, value: board.value };
+  }
+
+  function updateScoreboard(dt) {
+    const anim = state.scoreAnim;
+    if (!anim) return;
+    anim.t += dt;
+    const k = Math.min(1, anim.t / anim.duration);
+    const eased = 1 - Math.pow(1 - k, 3);
+    state.score = (anim.value * eased).toFixed(1);
+    if (k >= 1) state.scoreAnim = null;
+  }
+
   // ---------- Update ----------
   function update(dt) {
     state.t += dt;
     Player.update(player, readInput(), dt, world, state.reduced);
     updateCamera(dt);
+    state.near = dialogue.open ? null : findNear();
+    dialogue.update(dt);
+    updateScoreboard(dt);
   }
 
   // ---------- Render ----------
@@ -159,6 +243,8 @@
       if (d.type === "player") Player.draw(ctx, player);
       else World.drawEntity(ctx, d, state.t, state);
     });
+
+    if (state.near) World.drawPrompt(ctx, state.near.ax, state.near.ay, state.t, state.reduced);
   }
 
   // ---------- Loop ----------

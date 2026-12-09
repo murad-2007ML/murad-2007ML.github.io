@@ -11,8 +11,10 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/island.css">
   <script src="js/main.js"></script>
+  <script src="js/resume-data.js" defer></script>
   <script src="js/island/world.js" defer></script>
   <script src="js/island/player.js" defer></script>
+  <script src="js/island/ui.js" defer></script>
   <script src="js/island/main.js" defer></script>
 </head>
 <body class="page-island">
@@ -43,7 +45,20 @@
     <section class="island" aria-label="Murad's Island game">
       <div class="island-stage" id="island-stage">
         <canvas id="island-canvas" class="island-canvas" tabindex="0" role="application"
-          aria-label="Murad's Island: a top-down map of a small island. Walk with WASD or the arrow keys."></canvas>
+          aria-label="Murad's Island: a top-down map of a small island. Walk with WASD or the arrow keys and press E near a building to read about it."></canvas>
+
+        <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+        <!-- Dialogue: the visible text types out; screen readers get each line whole -->
+        <div class="dialogue" id="dialogue" hidden>
+          <div class="dialogue-head">
+            <p class="dialogue-name"></p>
+            <p class="dialogue-count" aria-hidden="true"></p>
+          </div>
+          <p class="dialogue-text" aria-hidden="true"></p>
+          <p class="dialogue-live sr-only" aria-live="polite"></p>
+          <button type="button" class="dialogue-next"><span class="dialogue-next-label">Next</span> <kbd aria-hidden="true">E</kbd></button>
+        </div>
       </div>
     </section>
 
