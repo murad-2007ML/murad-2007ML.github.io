@@ -10,9 +10,15 @@ Live site: https://murad-2007ML.github.io
 index.html          Home page
 about.html          About page
 projects.html       Projects page
+resume.html         Resume page: the "Murad's Island" game
 css/style.css       Colours, base type, page layout, navbar, footer
 css/components.css  Buttons, pills, cards, skill/link grids, fade-in
+css/island.css      The island game (stage, HUD, dialogue, journal, touch controls)
 js/main.js          Mobile menu, scroll fade-in, footer year
+js/resume-data.js   All resume text used by the game (dialogue + journal)
+js/island/          The game: world.js (map, buildings, collisions),
+                    player.js (movement, animation), ui.js (dialogue,
+                    journal, HUD, touch controls), main.js (game loop)
 assets/images/      Images (placeholder SVGs until you add your own)
 ```
 
@@ -30,6 +36,8 @@ assets/images/      Images (placeholder SVGs until you add your own)
 - The hero name size (`--name-size` in `css/components.css`) is tuned to the
   width of "MURAD HUSEYNOV" in Bebas Neue; re-tune it if the name text changes.
 - Swap `project-placeholder.svg` for real project images.
+- Resume game text lives in `js/resume-data.js`. Where things stand on the
+  map (buildings, kiosks, gems) is in `js/island/world.js`.
 
 ## Running locally
 

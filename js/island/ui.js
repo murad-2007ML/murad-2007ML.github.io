@@ -309,13 +309,15 @@
 
   // ---------- Guide arrow (drawn on the canvas, in device px) ----------
   // Sits on the screen edge, pointing at a target that is off screen.
+  // The top edge keeps clear of the HUD panels.
   function drawGuideArrow(g, tx, ty, w, h, unit, t, reduced) {
     const inset = 26 * unit;
-    if (tx > inset && tx < w - inset && ty > inset && ty < h - inset) return;
+    const top = 84 * unit;
+    if (tx > inset && tx < w - inset && ty > top && ty < h - inset) return;
 
-    const cx = w / 2, cy = h / 2;
+    const cx = w / 2, cy = (top + h - inset) / 2;
     const dx = tx - cx, dy = ty - cy;
-    const k = Math.min((w / 2 - inset) / Math.abs(dx || 1e-6), (h / 2 - inset) / Math.abs(dy || 1e-6));
+    const k = Math.min((w / 2 - inset) / Math.abs(dx || 1e-6), (dy < 0 ? cy - top : h - inset - cy) / Math.abs(dy || 1e-6));
     const angle = Math.atan2(dy, dx);
     const pulse = reduced ? 0 : Math.sin(t * 5) * 3 * unit;
 
@@ -338,5 +340,172 @@
     g.restore();
   }
 
-  Island.UI = { createDialogue, createToasts, createHud, createJournal, drawGuideArrow };
+  // ---------- Celebration: fireworks and confetti (device px) ----------
+  const PARTY = ["#3dd6c6", "#c8b68e", "#ffd43b", "#ef5350", "#5b9bd5", "#ba68c8", "#66bb6a", "#f3ead6"];
+
+  function createCelebration() {
+    const parts = [];
+    let time = 0;
+    let nextBurst = 0;
+    let w = 0, h = 0, u = 1;
+    const pick = () => PARTY[Math.floor(Math.random() * PARTY.length)];
+
+    function burst() {
+      const x = w * (0.2 + Math.random() * 0.6);
+      const y = h * (0.15 + Math.random() * 0.35);
+      const color = pick();
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * Math.PI * 2;
+        const speed = (120 + Math.random() * 110) * u;
+        parts.push({ kind: "spark", x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: 0, max: 1 + Math.random() * 0.3, color: i % 3 ? color : "#ffffff", size: 3 * u });
+      }
+    }
+
+    return {
+      active: false,
+
+      start(width, height, unit) {
+        this.active = true;
+        time = 0;
+        nextBurst = 0;
+        w = width;
+        h = height;
+        u = unit;
+        parts.length = 0;
+        for (let i = 0; i < 150; i++) {
+          parts.push({
+            kind: "confetti",
+            x: Math.random() * w,
+            y: -Math.random() * h * 0.8,
+            vx: (Math.random() - 0.5) * 50 * u,
+            vy: (90 + Math.random() * 110) * u,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 10,
+            wobble: Math.random() * 6,
+            life: 0,
+            max: 6,
+            color: pick(),
+            size: (5 + Math.random() * 4) * u,
+          });
+        }
+      },
+
+      stop() {
+        this.active = false;
+        parts.length = 0;
+      },
+
+      update(dt) {
+        if (!this.active) return;
+        time += dt;
+        if (time < 2.6 && time >= nextBurst) {
+          burst();
+          nextBurst = time + 0.4;
+        }
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const p = parts[i];
+          p.life += dt;
+          if (p.kind === "spark") {
+            p.vx *= 1 - 1.6 * dt;
+            p.vy = p.vy * (1 - 1.6 * dt) + 140 * u * dt;
+          } else {
+            p.rot += p.vr * dt;
+            p.x += Math.sin(time * 3 + p.wobble) * 30 * u * dt;
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.life > p.max || p.y > h + 20 * u) parts.splice(i, 1);
+        }
+        if (!parts.length && time > 2.6) this.active = false;
+      },
+
+      draw(g) {
+        if (!this.active) return;
+        parts.forEach((p) => {
+          g.fillStyle = p.color;
+          if (p.kind === "spark") {
+            g.globalAlpha = Math.max(0, 1 - p.life / p.max);
+            g.fillRect(p.x, p.y, p.size, p.size);
+          } else {
+            g.globalAlpha = 1;
+            g.save();
+            g.translate(p.x, p.y);
+            g.rotate(p.rot);
+            g.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+            g.restore();
+          }
+        });
+        g.globalAlpha = 1;
+      },
+    };
+  }
+
+  // ---------- Touch D-pad ----------
+  // One element read as 8 directions from where the finger is; sliding
+  // between arrows works, and pushing to the rim runs.
+  function createDpad(el) {
+    const input = { x: 0, y: 0, run: false };
+    const arrows = {
+      up: el.querySelector(".dpad-up"),
+      down: el.querySelector(".dpad-down"),
+      left: el.querySelector(".dpad-left"),
+      right: el.querySelector(".dpad-right"),
+    };
+    let pointerId = null;
+
+    function show() {
+      arrows.up.classList.toggle("is-on", input.y < 0);
+      arrows.down.classList.toggle("is-on", input.y > 0);
+      arrows.left.classList.toggle("is-on", input.x < 0);
+      arrows.right.classList.toggle("is-on", input.x > 0);
+    }
+
+    function read(e) {
+      const r = el.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const dist = Math.hypot(dx, dy);
+      if (dist < r.width * 0.12) {
+        input.x = 0;
+        input.y = 0;
+      } else {
+        const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+        input.x = Math.round(Math.cos(angle));
+        input.y = Math.round(Math.sin(angle));
+      }
+      input.run = dist > r.width * 0.46;
+      show();
+    }
+
+    function release(e) {
+      if (e.pointerId !== pointerId) return;
+      pointerId = null;
+      reset();
+    }
+
+    function reset() {
+      input.x = 0;
+      input.y = 0;
+      input.run = false;
+      show();
+    }
+
+    el.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      pointerId = e.pointerId;
+      el.setPointerCapture(pointerId);
+      read(e);
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerId === pointerId) read(e);
+    });
+    el.addEventListener("pointerup", release);
+    el.addEventListener("pointercancel", release);
+    el.addEventListener("lostpointercapture", release);
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    return { input, reset };
+  }
+
+  Island.UI = { createDialogue, createToasts, createHud, createJournal, drawGuideArrow, createCelebration, createDpad };
 })();

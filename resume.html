@@ -44,12 +44,15 @@
     <!-- ===== Game ===== -->
     <section class="island" aria-label="Murad's Island game">
       <div class="island-toolbar">
+        <button type="button" class="btn btn-primary" id="skip-game" aria-haspopup="dialog">Skip game &mdash; read my resume</button>
         <button type="button" class="btn island-journal-btn" id="open-journal" aria-haspopup="dialog">Journal <kbd aria-hidden="true">J</kbd></button>
       </div>
 
       <div class="island-stage" id="island-stage">
         <canvas id="island-canvas" class="island-canvas" tabindex="0" role="application"
-          aria-label="Murad's Island: a top-down map of a small island. Walk with WASD or the arrow keys and press E near a building to read about it."></canvas>
+          aria-label="Murad's Island: a top-down map of a small island with six places to visit and twelve skill gems to collect."
+          aria-describedby="island-controls"></canvas>
+        <p class="sr-only" id="island-controls">Controls: WASD or the arrow keys to walk, Shift to sprint, E or Enter to interact, J to open the Journal, Esc to close panels. Everything you discover is added to the Journal; the Skip game button opens it with everything unlocked.</p>
 
         <!-- HUD -->
         <div class="hud hud-quest">
@@ -64,6 +67,40 @@
         <p class="island-hint" id="island-hint"><kbd>WASD</kbd> to walk · <kbd>E</kbd> to interact · <kbd>J</kbd> journal</p>
 
         <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+        <!-- Touch controls (shown on touch screens) -->
+        <div class="touch-controls">
+          <div class="dpad" id="dpad" aria-hidden="true">
+            <span class="dpad-btn dpad-up"></span>
+            <span class="dpad-btn dpad-right"></span>
+            <span class="dpad-btn dpad-down"></span>
+            <span class="dpad-btn dpad-left"></span>
+          </div>
+          <div class="touch-actions">
+            <button type="button" class="touch-btn touch-btn--e" id="touch-e" aria-label="Interact (E)">E</button>
+            <button type="button" class="touch-btn" id="touch-j" aria-label="Open the Journal (J)">J</button>
+          </div>
+        </div>
+
+        <!-- Ending -->
+        <div class="island-end" id="island-end" hidden>
+          <div class="end-card" role="dialog" aria-labelledby="end-title" tabindex="-1">
+            <button type="button" class="end-close" aria-label="Close and keep exploring"><span aria-hidden="true">&times;</span></button>
+            <p class="eyebrow">All 6 places visited</p>
+            <h2 class="end-title" id="end-title">Profile complete</h2>
+            <dl class="end-stats">
+              <div><dt>Time played</dt><dd id="end-time">0:00</dd></div>
+              <div><dt>Gems found</dt><dd id="end-gems">0/12</dd></div>
+              <div><dt>Places</dt><dd>6/6</dd></div>
+            </dl>
+            <dl class="end-summary" id="end-summary"></dl>
+            <div class="btn-group end-actions">
+              <a class="btn btn-primary" href="projects.html">See my projects <span class="arrow" aria-hidden="true">&rarr;</span></a>
+              <a class="btn" href="https://www.linkedin.com/in/muraddhuseynov/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></a>
+              <button type="button" class="btn" id="play-again">Play again</button>
+            </div>
+          </div>
+        </div>
 
         <!-- Dialogue: the visible text types out; screen readers get each line whole -->
         <div class="dialogue" id="dialogue" hidden>

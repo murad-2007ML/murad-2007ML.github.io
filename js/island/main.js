@@ -27,6 +27,10 @@
     gems: new Set(),     // indexes of skill gems collected
     journalAll: false,   // journal shows everything (skip / game complete)
     moved: 0,            // px walked, to retire the first-time hint
+    playing: false,      // the clock starts on the first step or interaction
+    playTime: 0,         // s, paused with the tab
+    complete: false,
+    endTimer: -1,        // counts down to the "Profile complete" card
     t: 0,                // animation clock (s)
   };
 
@@ -55,10 +59,36 @@
   }));
   const journalButton = document.getElementById("open-journal");
   const hint = document.getElementById("island-hint");
+  const endCard = document.getElementById("island-end");
+  const celebration = UI.createCelebration();
+  const dpad = UI.createDpad(document.getElementById("dpad"));
 
-  journalButton.addEventListener("click", () => {
+  function openJournal() {
+    keys.clear();
+    dpad.reset();
     journal.show();
     journalButton.classList.remove("has-news");
+  }
+
+  journalButton.addEventListener("click", openJournal);
+
+  // "Skip game": the full journal, everything unlocked
+  document.getElementById("skip-game").addEventListener("click", () => {
+    state.journalAll = true;
+    openJournal();
+  });
+
+  // Touch: E and J buttons; the controls appear on the first touch too
+  document.getElementById("touch-e").addEventListener("click", () => interact());
+  document.getElementById("touch-j").addEventListener("click", openJournal);
+  const coarse = window.matchMedia("(pointer: coarse)");
+  function useTouch() {
+    stage.classList.add("is-touch");
+    if (hint) hint.innerHTML = "<kbd>D-pad</kbd> to walk · <kbd>E</kbd> to interact · <kbd>J</kbd> journal";
+  }
+  if (coarse.matches) useTouch();
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "touch" && !stage.classList.contains("is-touch")) useTouch();
   });
 
   reducedQuery.addEventListener("change", (e) => {
@@ -109,6 +139,12 @@
       return;
     }
 
+    // The end card has its own buttons; Esc closes it
+    if (!endCard.hidden) {
+      if (e.key === "Escape") hideEnd();
+      return;
+    }
+
     if (!onScreen) return;
     if (MOVE_KEYS[e.code]) {
       keys.add(e.code);
@@ -122,9 +158,7 @@
       interact();
     } else if (e.code === "KeyJ") {
       e.preventDefault();
-      keys.clear();
-      journal.show();
-      journalButton.classList.remove("has-news");
+      openJournal();
     } else if (e.key === "Escape" && dialogue.open) {
       dialogue.close();
     }
@@ -137,15 +171,15 @@
   window.addEventListener("blur", () => keys.clear());
 
   function readInput() {
-    if (dialogue.open || journal.open) return { x: 0, y: 0, run: false };
-    let x = 0, y = 0;
+    if (dialogue.open || journal.open || !endCard.hidden) return { x: 0, y: 0, run: false };
+    let x = dpad.input.x, y = dpad.input.y;
     keys.forEach((k) => {
       if (MOVE_KEYS[k]) {
         x += MOVE_KEYS[k][0];
         y += MOVE_KEYS[k][1];
       }
     });
-    return { x: Math.sign(x), y: Math.sign(y), run: keys.has("Shift") };
+    return { x: Math.sign(x), y: Math.sign(y), run: keys.has("Shift") || dpad.input.run };
   }
 
   // ---------- Canvas size and camera ----------
@@ -200,6 +234,7 @@
   }
 
   function interact() {
+    if (journal.open || !endCard.hidden) return;
     if (dialogue.open) {
       dialogue.advance();
       return;
@@ -221,8 +256,13 @@
       hud.setPlaces(state.visited);
     }
     hideHint();
+    state.playing = true;
+    keys.clear();
+    dpad.reset();
+    stage.classList.add("is-talking");
 
     dialogue.show(info.title, info.lines, () => {
+      stage.classList.remove("is-talking");
       if (placeIsNew) {
         const place = DATA.places.find((p) => p.id === info.place);
         toast(`Visited ${place.name} · ${state.visited.size}/${DATA.places.length}`, "place");
@@ -230,8 +270,87 @@
         toast("Journal updated · press J");
       }
       if (journalChanged) journalButton.classList.add("has-news");
+      if (!state.complete && state.visited.size === DATA.places.length) completeGame();
     });
   }
+
+  // ---------- Ending ----------
+  function completeGame() {
+    state.complete = true;
+    state.journalAll = true;
+    if (state.reduced) {
+      showEnd();
+    } else {
+      celebration.start(canvas.width, canvas.height, view.dpr);
+      state.endTimer = 2.4;
+    }
+  }
+
+  function formatTime(seconds) {
+    const s = Math.round(seconds);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  // One line per journal section, from the same data as the journal
+  function buildSummary() {
+    const list = document.getElementById("end-summary");
+    list.innerHTML = "";
+    DATA.journal.forEach((section) => {
+      const items = section.groups
+        ? section.groups.flatMap((g) => g.items)
+        : section.entries.map((e) => (section.id === "languages" ? `${e.title} (${e.detail})` : e.summary || e.title));
+      const row = document.createElement("div");
+      const dt = document.createElement("dt");
+      const dd = document.createElement("dd");
+      dt.textContent = section.label;
+      dd.textContent = items.join(" · ");
+      row.append(dt, dd);
+      list.appendChild(row);
+    });
+  }
+
+  function showEnd() {
+    state.endTimer = -1;
+    document.getElementById("end-time").textContent = formatTime(state.playTime);
+    document.getElementById("end-gems").textContent = `${state.gems.size}/${gems.length}`;
+    buildSummary();
+    keys.clear();
+    dpad.reset();
+    endCard.hidden = false;
+    stage.classList.add("is-ended");
+    endCard.querySelector(".end-card").focus();
+  }
+
+  function hideEnd() {
+    endCard.hidden = true;
+    stage.classList.remove("is-ended");
+    canvas.focus();
+  }
+
+  function playAgain() {
+    celebration.stop();
+    state.read.clear();
+    state.visited.clear();
+    state.unlocked.clear();
+    state.gems.clear();
+    state.score = null;
+    state.scoreAnim = null;
+    state.journalAll = false;
+    state.playing = false;
+    state.playTime = 0;
+    state.complete = false;
+    state.endTimer = -1;
+    Object.assign(player, Player.create(World.SPAWN.x, World.SPAWN.y));
+    sparks.length = 0;
+    hud.setPlaces(state.visited);
+    hud.setGems(state.gems);
+    journalButton.classList.remove("has-news");
+    snapCamera();
+    hideEnd();
+  }
+
+  document.getElementById("play-again").addEventListener("click", playAgain);
+  endCard.querySelector(".end-close").addEventListener("click", hideEnd);
 
   // ---------- Skill gems ----------
   function collectGems() {
@@ -292,14 +411,22 @@
     state.t += dt;
     const before = { x: player.x, y: player.y };
     Player.update(player, readInput(), dt, world, state.reduced);
-    state.moved += Math.hypot(player.x - before.x, player.y - before.y);
+    const step = Math.hypot(player.x - before.x, player.y - before.y);
+    state.moved += step;
     if (state.moved > 260) hideHint();
+    if (step > 0) state.playing = true;
+    if (state.playing && !state.complete) state.playTime += dt;
     collectGems();
     updateSparks(dt);
     updateCamera(dt);
     state.near = dialogue.open ? null : findNear();
     dialogue.update(dt);
     updateScoreboard(dt);
+    celebration.update(dt);
+    if (state.endTimer > 0) {
+      state.endTimer -= dt;
+      if (state.endTimer <= 0) showEnd();
+    }
   }
 
   // ---------- Render ----------
@@ -319,7 +446,6 @@
 
     ctx.drawImage(world.terrain, 0, 0);
     if (!state.reduced) {
-      const T = World.TILE;
       World.drawWaves(ctx, world, Math.floor(vx0 / T), Math.floor(vy0 / T), Math.ceil(vx1 / T), Math.ceil(vy1 / T), state.t, false);
     }
 
@@ -353,6 +479,7 @@
     if (target && !dialogue.open) {
       UI.drawGuideArrow(ctx, target.x * s + ox, target.y * s + oy, canvas.width, canvas.height, view.dpr, state.t, state.reduced);
     }
+    celebration.draw(ctx);
   }
 
   function nearestUnvisited() {
@@ -394,6 +521,7 @@
     running = false;
     cancelAnimationFrame(rafId);
     keys.clear();
+    dpad.reset();
   }
 
   // Pause while the tab is hidden

@@ -42,7 +42,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  touch-action: none;
+  touch-action: manipulation; /* the page still scrolls when swiping the map */
 }
 
 .island-canvas:focus-visible {
@@ -554,6 +554,259 @@ body.journal-open {
   overflow: hidden;
 }
 
+/* ---------- Touch controls ---------- */
+.touch-controls {
+  display: none;
+}
+
+.island-stage.is-touch .touch-controls {
+  display: block;
+}
+
+/* Hidden while talking (tap the dialogue box) and on the end card */
+.island-stage.is-talking .touch-controls,
+.island-stage.is-ended .touch-controls {
+  display: none;
+}
+
+.dpad {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 3;
+  width: 144px;
+  height: 144px;
+  border-radius: 50%;
+  background: rgba(8, 8, 8, 0.45);
+  border: 1px solid rgba(236, 235, 230, 0.18);
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.dpad-btn {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(8, 8, 8, 0.7);
+  border: 1px solid var(--border-strong);
+  pointer-events: none;
+}
+
+/* Arrow glyph drawn with borders */
+.dpad-btn::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border: 8px solid transparent;
+  border-bottom: 10px solid var(--muted);
+  border-top: 0;
+}
+
+.dpad-up    { top: 0; left: 48px; }
+.dpad-down  { bottom: 0; left: 48px; }
+.dpad-left  { left: 0; top: 48px; }
+.dpad-right { right: 0; top: 48px; }
+
+.dpad-down::before  { transform: rotate(180deg); }
+.dpad-left::before  { transform: rotate(-90deg); }
+.dpad-right::before { transform: rotate(90deg); }
+
+.dpad-btn.is-on {
+  background: var(--accent-2-soft);
+  border-color: var(--accent-2);
+}
+
+.dpad-btn.is-on::before {
+  border-bottom-color: var(--accent-2);
+}
+
+.touch-actions {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.touch-btn {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(8, 8, 8, 0.7);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.touch-btn--e {
+  order: 2;
+  width: 64px;
+  height: 64px;
+  font-size: 1.25rem;
+  color: var(--bg);
+  background: var(--cream);
+  border-color: var(--cream);
+}
+
+.touch-btn:active {
+  transform: scale(0.94);
+}
+
+/* On touch screens the hint sits at the top, clear of the controls */
+.island-stage.is-touch .island-hint {
+  top: 4.75rem;
+  bottom: auto;
+}
+
+/* ---------- Ending card ---------- */
+.island-end {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(4, 4, 4, 0.55);
+}
+
+.island-end[hidden] {
+  display: none;
+}
+
+/* The summary scrolls, so the buttons always stay in view */
+.end-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(40rem, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  padding: 1.75rem;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  overscroll-behavior: contain;
+}
+
+.end-card:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .end-card {
+    animation: journal-in 0.45s var(--ease);
+  }
+}
+
+.end-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.end-close:hover {
+  color: var(--accent-2);
+}
+
+.end-title {
+  margin-top: 0.4rem;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 8vw, 3.75rem);
+  letter-spacing: 0.02em;
+  line-height: 0.9;
+  color: var(--cream);
+}
+
+.end-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+}
+
+.end-stats div {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.end-stats dt {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.end-stats dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.25rem;
+  color: var(--accent-2);
+}
+
+.end-summary {
+  flex: 1 1 auto;
+  min-height: 5rem;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  margin: 1.25rem 0 0;
+  padding: 1.25rem 0.25rem 0 0;
+  border-top: 1px solid var(--border);
+  overscroll-behavior: contain;
+}
+
+.end-summary div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1rem;
+}
+
+.end-summary dt {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  padding-top: 0.25rem;
+}
+
+.end-summary dd {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.end-actions {
+  flex: none;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
 /* ---------- Mobile: the stage runs edge to edge ---------- */
 @media (max-width: 720px) {
   .page-island {
@@ -597,6 +850,32 @@ body.journal-open {
 
   .toasts {
     top: 4.75rem;
+  }
+
+  .island-toolbar .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .island-end {
+    padding: 0.5rem;
+  }
+
+  .end-card {
+    padding: 1.25rem;
+  }
+
+  .end-stats {
+    gap: 0.5rem;
+  }
+
+  .end-stats dd {
+    font-size: 1.05rem;
+  }
+
+  .end-summary div {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
   }
 
   .journal {

@@ -6,7 +6,8 @@
 //   js/island/world.js). `place` is the quest place it counts towards;
 //   `unlocks` lists journal entry ids it reveals.
 // journal: the readable resume. Entries stay "??? — keep exploring" until
-//   something unlocks them (or the game is skipped / completed).
+//   something unlocks them (or the game is skipped / completed). `summary`
+//   is the shorter text used on the "Profile complete" card (default: title).
 // ==========================================================================
 window.RESUME_DATA = {
   places: [
@@ -148,8 +149,8 @@ window.RESUME_DATA = {
       id: "experience",
       label: "Experience",
       entries: [
-        { id: "exp-seasentry", title: "SeaSentry", detail: "CEO & Machine Learning Engineer (2026 – Present): satellite oil spill detection from Sentinel-1 SAR imagery; Azerbaijan Startup School; Creative Shock 2026 world finalist" },
-        { id: "exp-holberton", title: "Holberton School Azerbaijan", detail: "Machine Learning Mentor Assistant (Nov 2026 – Present)" },
+        { id: "exp-seasentry", title: "SeaSentry", summary: "SeaSentry (CEO & Machine Learning Engineer)", detail: "CEO & Machine Learning Engineer (2026 – Present): satellite oil spill detection from Sentinel-1 SAR imagery; Azerbaijan Startup School; Creative Shock 2026 world finalist" },
+        { id: "exp-holberton", title: "Holberton School Azerbaijan", summary: "Holberton School Azerbaijan (Machine Learning Mentor Assistant)", detail: "Machine Learning Mentor Assistant (Nov 2026 – Present)" },
       ],
     },
     {
@@ -165,10 +166,10 @@ window.RESUME_DATA = {
       id: "hackathons",
       label: "Hackathons",
       entries: [
-        { id: "hck-yunex", title: "YUNEX 2026", detail: "5th place (BƏRƏKƏT)" },
-        { id: "hck-azcon", title: "AZCON Holding Hackathon", detail: "3rd place (urban planning)" },
+        { id: "hck-yunex", title: "YUNEX 2026", summary: "YUNEX 2026 (5th place)", detail: "5th place (BƏRƏKƏT)" },
+        { id: "hck-azcon", title: "AZCON Holding Hackathon", summary: "AZCON Holding Hackathon (3rd place)", detail: "3rd place (urban planning)" },
         { id: "hck-aztu", title: "AzTU GameTech Bootcamp & Hackathon", detail: "Game Designer & Unity Developer" },
-        { id: "hck-more", title: "AI4Cyber, AI4Business, Google Developer Groups hackathons" },
+        { id: "hck-more", title: "AI4Cyber, AI4Business, Google Developer Groups hackathons", summary: "AI4Cyber, AI4Business, GDG hackathons" },
       ],
     },
     {
@@ -191,9 +192,4 @@ window.RESUME_DATA = {
       ],
     },
   ],
-
-  links: {
-    projects: "projects.html",
-    linkedin: "https://www.linkedin.com/in/muraddhuseynov/",
-  },
 };
