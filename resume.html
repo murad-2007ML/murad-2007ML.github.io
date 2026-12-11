@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Resume</title>
+  <title>Murad Huseynov | Play my resume</title>
+  <meta name="description" content="Murad Huseynov — IT student at ADA University, CEO &amp; ML Engineer at SeaSentry.">
+  <meta property="og:title" content="Murad Huseynov | Play my resume">
+  <meta property="og:description" content="Murad Huseynov — IT student at ADA University, CEO &amp; ML Engineer at SeaSentry.">
+  <!-- Absolute URL: link previews ignore relative image paths -->
+  <meta property="og:image" content="https://murad-2007ml.github.io/assets/images/seasentry.jpg">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
@@ -29,14 +35,14 @@
         <li><a href="index.html">Home</a></li>
         <li><a href="about.html">About</a></li>
         <li><a href="projects.html">Projects</a></li>
-        <li><a href="resume.html" aria-current="page">Resume</a></li>
+        <li><a href="resume.html" aria-current="page">Play my resume</a></li>
       </ul>
     </nav>
   </header>
 
   <main class="container">
     <section class="page-intro">
-      <p class="eyebrow">Resume</p>
+      <p class="eyebrow">Play my resume</p>
       <h1 class="page-title island-title">Murad&rsquo;s Island</h1>
       <p class="lead">A small top-down game. Walk around the island and visit six places to fill in my resume. It takes about two minutes.</p>
     </section>
@@ -46,6 +52,7 @@
       <div class="island-toolbar">
         <button type="button" class="btn btn-primary" id="skip-game" aria-haspopup="dialog">Skip game &mdash; read my resume</button>
         <button type="button" class="btn island-journal-btn" id="open-journal" aria-haspopup="dialog">Journal <kbd aria-hidden="true">J</kbd></button>
+        <button type="button" class="btn" id="fullscreen-toggle">Fullscreen</button>
       </div>
 
       <div class="island-stage" id="island-stage">
@@ -112,24 +119,30 @@
           <p class="dialogue-live sr-only" aria-live="polite"></p>
           <button type="button" class="dialogue-next"><span class="dialogue-next-label">Next</span> <kbd aria-hidden="true">E</kbd></button>
         </div>
+
+        <!-- Covers the stage until the game is started -->
+        <button type="button" class="island-start" id="island-start">
+          <span class="island-start-label"><span class="island-start-icon" aria-hidden="true"></span>Click to play</span>
+        </button>
+      </div>
+
+      <!-- Inside the game section so it also shows in fullscreen -->
+      <!-- ===== Journal: the readable resume ===== -->
+      <div class="journal" id="journal" hidden>
+        <div class="journal-backdrop" data-journal-close></div>
+        <div class="journal-panel" role="dialog" aria-modal="true" aria-labelledby="journal-title" tabindex="-1">
+          <div class="journal-head">
+            <div>
+              <p class="eyebrow">Murad&rsquo;s Island</p>
+              <h2 class="journal-title" id="journal-title">Journal</h2>
+              <p class="journal-progress"></p>
+            </div>
+            <button type="button" class="journal-close" data-journal-close>Close <kbd aria-hidden="true">Esc</kbd></button>
+          </div>
+          <div class="journal-body"></div>
+        </div>
       </div>
     </section>
-
-    <!-- ===== Journal: the readable resume ===== -->
-    <div class="journal" id="journal" hidden>
-      <div class="journal-backdrop" data-journal-close></div>
-      <div class="journal-panel" role="dialog" aria-modal="true" aria-labelledby="journal-title" tabindex="-1">
-        <div class="journal-head">
-          <div>
-            <p class="eyebrow">Murad&rsquo;s Island</p>
-            <h2 class="journal-title" id="journal-title">Journal</h2>
-            <p class="journal-progress"></p>
-          </div>
-          <button type="button" class="journal-close" data-journal-close>Close <kbd aria-hidden="true">Esc</kbd></button>
-        </div>
-        <div class="journal-body"></div>
-      </div>
-    </div>
 
     <noscript>
       <p class="island-noscript">Murad&rsquo;s Island needs JavaScript to run. My background is also on the <a href="about.html">About</a> page.</p>

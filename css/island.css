@@ -6,16 +6,32 @@
 .page-island {
   --cream: #e9dfc9;                          /* same cream as the hero name */
   --display: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
-  --stage-h: clamp(440px, 70vh, 640px);
+  /* 340px = navbar + intro + toolbar, so the whole stage fits on screen */
+  --stage-h: clamp(380px, calc(100vh - 340px), 640px);
   --hud-bg: rgba(8, 8, 8, 0.86);
   --gutter: clamp(1.25rem, 4vw, 2.5rem);     /* same as .container padding */
 }
 
 /* ---------- Title ---------- */
+/* Tighter than the other pages' intro, so the game shows without scrolling */
+.page-island main {
+  padding-top: 1.25rem;
+}
+
+.page-island .page-intro {
+  padding-bottom: 1.1rem;
+}
+
+.page-island .page-intro .lead {
+  margin-top: 0.75rem;
+  max-width: none;
+  font-size: 1rem;
+}
+
 .island-title {
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(3.75rem, 13vw, 8.5rem);
+  font-size: clamp(3.75rem, 6vw, 5rem);
   letter-spacing: 0.01em;
   line-height: 0.85;
   color: var(--cream);
@@ -23,7 +39,7 @@
 
 /* ---------- Stage ---------- */
 .island {
-  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  margin-top: 1rem;
 }
 
 .island-stage {
@@ -203,11 +219,16 @@
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
 }
 
 .island-toolbar .btn {
   min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.island-toolbar .btn[hidden] {
+  display: none;
 }
 
 .island-journal-btn {
@@ -668,6 +689,78 @@ body.journal-open {
 .island-stage.is-touch .island-hint {
   top: 4.75rem;
   bottom: auto;
+}
+
+/* ---------- Click to play ---------- */
+.island-start {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  padding: 1rem;
+  font: inherit;
+  color: var(--cream);
+  background: rgba(4, 4, 4, 0.55);
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.island-start[hidden],
+.no-js .island-start {
+  display: none;
+}
+
+.island-start:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.island-start-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem 1.6rem 0.75rem;
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  background: var(--hud-bg);
+  border: 1px solid var(--accent-2);
+  border-radius: var(--radius);
+  transition: background 0.25s, color 0.25s;
+}
+
+.island-start:hover .island-start-label {
+  background: var(--accent-2);
+  color: var(--bg);
+}
+
+/* Play triangle drawn with borders */
+.island-start-icon {
+  width: 0;
+  height: 0;
+  margin-top: -0.15em;
+  border-block: 0.35em solid transparent;
+  border-left: 0.55em solid currentColor;
+}
+
+/* ---------- Fullscreen: toolbar on top, the stage fills the rest ---------- */
+.island:fullscreen {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0.75rem;
+  background: var(--bg);
+}
+
+.island:fullscreen .island-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  margin-inline: 0;
 }
 
 /* ---------- Ending card ---------- */

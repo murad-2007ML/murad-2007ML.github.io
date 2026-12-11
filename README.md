@@ -1,6 +1,7 @@
 # murad-2007ML.github.io
 
 Personal portfolio site, built with plain HTML, CSS and vanilla JavaScript and hosted on GitHub Pages.
+Built with Claude Code as part of SITE 1101.
 
 Live site: https://murad-2007ML.github.io
 
@@ -10,7 +11,7 @@ Live site: https://murad-2007ML.github.io
 index.html          Home page
 about.html          About page
 projects.html       Projects page
-resume.html         Resume page: the "Murad's Island" game
+resume.html         "Play my resume" page: the "Murad's Island" game
 css/style.css       Colours, base type, page layout, navbar, footer
 css/components.css  Buttons, pills, cards, skill/link grids, fade-in
 css/island.css      The island game (stage, HUD, dialogue, journal, touch controls)
@@ -19,14 +20,14 @@ js/resume-data.js   All resume text used by the game (dialogue + journal)
 js/island/          The game: world.js (map, buildings, collisions),
                     player.js (movement, animation), ui.js (dialogue,
                     journal, HUD, touch controls), main.js (game loop)
-assets/images/      Images (placeholder SVGs until you add your own)
+assets/favicon.svg  Site logo: the "MH" monogram
+assets/images/      Photos and project images
 ```
 
 ## Editing
 
-- Text marked `[WRITE: ...]` or `[ADD: ...]` is a placeholder to replace.
 - The navbar and footer are copied into each page. If you change one, make the
-  same change in all three files.
+  same change in all four files.
 - To add a project, copy an `<article class="project-card">` block in `projects.html`
   and bump its number.
 - Home hero portrait: `assets/images/profile-cutout.png` (transparent PNG,
@@ -35,8 +36,7 @@ assets/images/      Images (placeholder SVGs until you add your own)
   currently 0.0387) in the `.hero-portrait` `top` rule in `components.css`.
 - The hero name size (`--name-size` in `css/components.css`) is tuned to the
   width of "MURAD HUSEYNOV" in Bebas Neue; re-tune it if the name text changes.
-- Swap `project-placeholder.svg` for real project images.
-- Resume game text lives in `js/resume-data.js`. Where things stand on the
+- The game's text lives in `js/resume-data.js`. Where things stand on the
   map (buildings, kiosks, gems) is in `js/island/world.js`.
 
 ## Running locally

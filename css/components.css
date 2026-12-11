@@ -530,13 +530,18 @@
   display: none;
 }
 
-/* Text rows on the hero */
+/* Text rows on the hero: above the portrait and both name layers. The dark
+   halo keeps the text readable where it crosses the light shirt. */
 .hero-meta {
   position: absolute;
   left: 0;
   right: 0;
-  z-index: 4;
+  z-index: 10;
   color: var(--text);
+  text-shadow:
+    0 0 2px rgba(8, 8, 8, 0.9),
+    0 1px 4px rgba(8, 8, 8, 0.85),
+    0 0 14px rgba(8, 8, 8, 0.8);
 }
 
 .hero-meta-inner {
@@ -558,8 +563,19 @@
 }
 
 .hero-meta--bottom {
-  bottom: clamp(1.25rem, 4vh, 2.25rem);
+  --row-bottom: clamp(1.25rem, 4vh, 2.25rem);
+  bottom: var(--row-bottom);
   font-size: 14px;
+}
+
+/* Soft dark fade between the portrait and the bottom row's text */
+.hero-meta--bottom::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5rem 0 calc(-1 * var(--row-bottom));
+  background: linear-gradient(to top, rgba(8, 8, 8, 0.85) 25%, transparent);
+  pointer-events: none;
 }
 
 .hero-signature {
@@ -578,12 +594,13 @@
 .role-ticker-item {
   grid-area: 1 / 1;
   opacity: 0;
-  color: var(--muted);
-  transition: opacity 0.6s ease;
+  transition: opacity 0.35s ease;
 }
 
+/* The next role waits for the last one to fade out, so they never overlap */
 .role-ticker-item.is-active {
   opacity: 1;
+  transition-delay: 0.35s;
 }
 
 /* Intro section that slides up over the sticky hero */

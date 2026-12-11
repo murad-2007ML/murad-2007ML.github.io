@@ -26,6 +26,8 @@
     near: null,          // interaction spot the player is standing at
     gems: new Set(),     // indexes of skill gems collected
     journalAll: false,   // journal shows everything (skip / game complete)
+    started: false,      // "Click to play" pressed
+    focused: false,      // the game has the keyboard (see Input)
     moved: 0,            // px walked, to retire the first-time hint
     playing: false,      // the clock starts on the first step or interaction
     playTime: 0,         // s, paused with the tab
@@ -57,6 +59,9 @@
     gems: state.gems,
     all: state.journalAll,
   }));
+  const game = stage.closest(".island"); // toolbar + stage + journal
+  const startButton = document.getElementById("island-start");
+  const fullscreenButton = document.getElementById("fullscreen-toggle");
   const journalButton = document.getElementById("open-journal");
   const hint = document.getElementById("island-hint");
   const endCard = document.getElementById("island-end");
@@ -105,8 +110,18 @@
     KeyD: [1, 0], ArrowRight: [1, 0],
   };
 
-  // The game only takes keys while it is on screen, so arrow keys still
-  // scroll the page when the player has scrolled away from it.
+  // The game only takes keys once started, while it has focus and is on
+  // screen, so arrow keys and Space still scroll the page otherwise.
+  // "Focus" is the last place clicked or tabbed to: anywhere in the game
+  // section counts, so the toolbar and dialogue buttons don't drop it.
+  function trackFocus(e) {
+    if (!state.started || !(e.target instanceof Node)) return;
+    state.focused = game.contains(e.target);
+    if (!state.focused) keys.clear();
+  }
+  document.addEventListener("pointerdown", trackFocus, true);
+  document.addEventListener("focusin", trackFocus);
+
   let onScreen = true;
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(
@@ -146,19 +161,23 @@
     }
 
     if (!onScreen) return;
+    if (e.code === "KeyJ" && !e.repeat) {
+      e.preventDefault();
+      openJournal();
+      return;
+    }
+    if (!state.focused) return;
     if (MOVE_KEYS[e.code]) {
       keys.add(e.code);
       e.preventDefault();
     }
+    if (e.code === "Space" && !isControl(e.target)) e.preventDefault();
     if (e.key === "Shift") keys.add("Shift");
     if (e.repeat) return;
 
     if (e.code === "KeyE" || (e.key === "Enter" && !isControl(e.target))) {
       e.preventDefault();
       interact();
-    } else if (e.code === "KeyJ") {
-      e.preventDefault();
-      openJournal();
     } else if (e.key === "Escape" && dialogue.open) {
       dialogue.close();
     }
@@ -196,6 +215,7 @@
     view.h = canvas.height / view.scale;
     view.dpr = dpr;
     snapCamera();
+    render(); // resizing clears the canvas
   }
 
   function cameraTarget() {
@@ -218,6 +238,22 @@
 
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
   else window.addEventListener("resize", resize);
+
+  // ---------- Fullscreen ----------
+  // The browser exits on Esc; hidden where unsupported (e.g. iPhone)
+  if (document.fullscreenEnabled && game.requestFullscreen) {
+    fullscreenButton.addEventListener("click", () => {
+      const change = document.fullscreenElement ? document.exitFullscreen() : game.requestFullscreen();
+      change.catch(() => {});
+      if (state.started) canvas.focus({ preventScroll: true });
+    });
+    document.addEventListener("fullscreenchange", () => {
+      fullscreenButton.textContent = document.fullscreenElement === game ? "Exit fullscreen" : "Fullscreen";
+      keys.clear();
+    });
+  } else {
+    fullscreenButton.hidden = true;
+  }
 
   // ---------- Interactions ----------
   function findNear() {
@@ -511,7 +547,7 @@
   }
 
   function start() {
-    if (running) return;
+    if (running || !state.started) return;
     running = true;
     last = performance.now();
     rafId = requestAnimationFrame(frame);
@@ -527,8 +563,16 @@
   // Pause while the tab is hidden
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
 
+  // The island is drawn still until "Click to play" is pressed
+  startButton.addEventListener("click", () => {
+    state.started = true;
+    startButton.hidden = true;
+    canvas.focus({ preventScroll: true });
+    state.focused = true;
+    start();
+  });
+
   hud.setPlaces(state.visited);
   hud.setGems(state.gems);
   resize();
-  start();
 })();

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MH">
+  <rect width="64" height="64" rx="14" fill="#080808"/>
+  <!-- Stems are 8 units wide on a 4-unit grid, so they are exactly 2px at 16x16 -->
+  <!-- M -->
+  <path fill="#e9dfc9" d="M8 48V6h8l4 17 4-17h8v42h-8V27l-2.5 12h-3L16 27v21z"/>
+  <!-- H -->
+  <path fill="#e9dfc9" d="M36 48V6h8v18h4V6h8v42h-8V32h-4v16z"/>
+  <!-- Teal bar -->
+  <rect x="20" y="52" width="24" height="4" fill="#3dd6c6"/>
+</svg>
