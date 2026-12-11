@@ -6,11 +6,11 @@
   "use strict";
 
   const Island = window.Island || {};
-  const { World, Player, UI } = Island;
+  const { World, Player, UI, Audio } = Island;
   const DATA = window.RESUME_DATA;
   const canvas = document.getElementById("island-canvas");
   const stage = document.getElementById("island-stage");
-  if (!canvas || !stage || !World || !Player || !UI || !DATA) return;
+  if (!canvas || !stage || !World || !Player || !UI || !Audio || !DATA) return;
 
   const ctx = canvas.getContext("2d");
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -51,7 +51,23 @@
   }));
   const sparks = [];
 
-  const dialogue = UI.createDialogue(document.getElementById("dialogue"), () => state.reduced);
+  // ---------- Sound ----------
+  const soundButton = document.getElementById("sound-toggle");
+  const audio = Audio.create({
+    startMuted: state.reduced,
+    onMuteChange(muted) {
+      soundButton.textContent = muted ? "🔇" : "🔊";
+      soundButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound");
+      soundButton.title = muted ? "Unmute (M)" : "Mute (M)";
+    },
+  });
+  soundButton.hidden = !Audio.supported;
+  soundButton.addEventListener("click", (e) => {
+    audio.toggleMute();
+    if (e.detail) canvas.focus({ preventScroll: true }); // mouse or tap: back to the game
+  });
+
+  const dialogue = UI.createDialogue(document.getElementById("dialogue"), () => state.reduced, () => audio.play("tick"));
   const toast = UI.createToasts(document.getElementById("toasts"));
   const hud = UI.createHud(DATA, World.GEM_COLORS);
   const journal = UI.createJournal(document.getElementById("journal"), DATA, () => ({
@@ -144,6 +160,11 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+
+    if (e.code === "KeyM" && onScreen && !e.repeat) {
+      audio.toggleMute();
+      return;
+    }
 
     // While the journal is open, only J and Esc (to close it) belong to the game
     if (journal.open) {
@@ -296,11 +317,13 @@
     keys.clear();
     dpad.reset();
     stage.classList.add("is-talking");
+    audio.play("blip");
 
     dialogue.show(info.title, info.lines, () => {
       stage.classList.remove("is-talking");
       if (placeIsNew) {
         const place = DATA.places.find((p) => p.id === info.place);
+        audio.play("place");
         toast(`Visited ${place.name} · ${state.visited.size}/${DATA.places.length}`, "place");
       } else if (journalChanged) {
         toast("Journal updated · press J");
@@ -314,6 +337,7 @@
   function completeGame() {
     state.complete = true;
     state.journalAll = true;
+    audio.ending();
     if (state.reduced) {
       showEnd();
     } else {
@@ -365,6 +389,7 @@
 
   function playAgain() {
     celebration.stop();
+    audio.restart();
     state.read.clear();
     state.visited.clear();
     state.unlocked.clear();
@@ -395,6 +420,7 @@
       if (Math.hypot(player.x - gem.x, player.y - gem.y) > 18) return;
       state.gems.add(gem.i);
       hud.setGems(state.gems);
+      audio.play("gem");
       if (journal.open) journal.render();
       toast(`Skill found: ${gem.name} · ${state.gems.size}/${gems.length}`, "gem");
       if (!state.reduced) {
@@ -420,6 +446,24 @@
   // ---------- First-time hint ----------
   function hideHint() {
     if (hint && !hint.hidden) hint.classList.add("is-gone");
+  }
+
+  // ---------- Footsteps ----------
+  // One per STRIDE px actually walked, so running steps come faster and
+  // pushing against a wall is silent. The first one comes after half a stride.
+  const STRIDE = 58;
+  let stride = STRIDE / 2;
+
+  function updateFootsteps(distance) {
+    if (!player.moving) {
+      stride = STRIDE / 2;
+      return;
+    }
+    stride += distance;
+    if (stride >= STRIDE) {
+      stride -= STRIDE;
+      audio.play("step");
+    }
   }
 
   // The School No. 115 scoreboard counts up to the exam score
@@ -449,6 +493,8 @@
     Player.update(player, readInput(), dt, world, state.reduced);
     const step = Math.hypot(player.x - before.x, player.y - before.y);
     state.moved += step;
+    updateFootsteps(step);
+    audio.setPaused(journal.open);
     if (state.moved > 260) hideHint();
     if (step > 0) state.playing = true;
     if (state.playing && !state.complete) state.playTime += dt;
@@ -549,6 +595,7 @@
   function start() {
     if (running || !state.started) return;
     running = true;
+    audio.setPaused(false);
     last = performance.now();
     rafId = requestAnimationFrame(frame);
   }
@@ -556,6 +603,7 @@
   function stop() {
     running = false;
     cancelAnimationFrame(rafId);
+    audio.setPaused(true);
     keys.clear();
     dpad.reset();
   }
@@ -569,6 +617,7 @@
     startButton.hidden = true;
     canvas.focus({ preventScroll: true });
     state.focused = true;
+    audio.start();
     start();
   });
 

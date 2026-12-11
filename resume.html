@@ -21,6 +21,7 @@
   <script src="js/island/world.js" defer></script>
   <script src="js/island/player.js" defer></script>
   <script src="js/island/ui.js" defer></script>
+  <script src="js/island/audio.js" defer></script>
   <script src="js/island/main.js" defer></script>
 </head>
 <body class="page-island">
@@ -59,19 +60,22 @@
         <canvas id="island-canvas" class="island-canvas" tabindex="0" role="application"
           aria-label="Murad's Island: a top-down map of a small island with six places to visit and twelve skill gems to collect."
           aria-describedby="island-controls"></canvas>
-        <p class="sr-only" id="island-controls">Controls: WASD or the arrow keys to walk, Shift to sprint, E or Enter to interact, J to open the Journal, Esc to close panels. Everything you discover is added to the Journal; the Skip game button opens it with everything unlocked.</p>
+        <p class="sr-only" id="island-controls">Controls: WASD or the arrow keys to walk, Shift to sprint, E or Enter to interact, J to open the Journal, M to mute or unmute the sound, Esc to close panels. Everything you discover is added to the Journal; the Skip game button opens it with everything unlocked.</p>
 
         <!-- HUD -->
         <div class="hud hud-quest">
           <p class="hud-title">Explore the island: <span id="quest-count">0/6</span> places</p>
           <ul class="quest-list" id="quest-list"></ul>
         </div>
-        <div class="hud hud-gems">
-          <p class="hud-title">Skills <span id="gem-count">0/12</span></p>
-          <ul class="gem-slots" id="gem-slots" aria-hidden="true"></ul>
+        <div class="hud-right">
+          <div class="hud hud-gems">
+            <p class="hud-title">Skills <span id="gem-count">0/12</span></p>
+            <ul class="gem-slots" id="gem-slots" aria-hidden="true"></ul>
+          </div>
+          <button type="button" class="sound-btn" id="sound-toggle" aria-label="Mute sound" title="Mute (M)">🔊</button>
         </div>
 
-        <p class="island-hint" id="island-hint"><kbd>WASD</kbd> to walk · <kbd>E</kbd> to interact · <kbd>J</kbd> journal</p>
+        <p class="island-hint" id="island-hint"><kbd>WASD</kbd> to walk · <kbd>E</kbd> to interact · <kbd>J</kbd> journal · <kbd>M</kbd> mute</p>
 
         <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 

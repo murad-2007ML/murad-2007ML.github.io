@@ -8,11 +8,13 @@
 
   const Island = (window.Island = window.Island || {});
   const TYPE_SPEED = 55; // characters per second
+  const TICK_EVERY = 3;  // characters per typewriter tick
 
   // ---------- Dialogue ----------
   // show(title, lines, onClose): opens the box. advance(): finishes the
   // typewriter, or moves to the next line, or closes after the last one.
-  function createDialogue(root, isReduced) {
+  // onType(): called every few letters while the text types out.
+  function createDialogue(root, isReduced, onType) {
     const nameEl = root.querySelector(".dialogue-name");
     const textEl = root.querySelector(".dialogue-text");
     const liveEl = root.querySelector(".dialogue-live");
@@ -44,7 +46,9 @@
 
       update(dt) {
         if (!dialogue.typing) return;
+        const before = Math.floor(shown / TICK_EVERY);
         shown = Math.min(lines[index].length, shown + dt * TYPE_SPEED);
+        if (Math.floor(shown / TICK_EVERY) > before) onType();
         render();
       },
 

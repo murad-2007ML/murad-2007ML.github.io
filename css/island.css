@@ -314,9 +314,46 @@
   box-shadow: inset 0 0 0 2px var(--bg);
 }
 
-.hud-gems {
+.hud-right {
+  position: absolute;
+  top: 0.75rem;
   right: 0.75rem;
+  z-index: 3;
+  display: grid;
+  justify-items: end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.hud-gems {
+  position: static;
   text-align: right;
+}
+
+.sound-btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--text);
+  background: var(--hud-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.sound-btn[hidden] {
+  display: none;
+}
+
+.sound-btn:hover {
+  border-color: var(--accent-2);
 }
 
 .gem-slots {
@@ -687,7 +724,7 @@ body.journal-open {
 
 /* On touch screens the hint sits at the top, clear of the controls */
 .island-stage.is-touch .island-hint {
-  top: 4.75rem;
+  top: 8.25rem;
   bottom: auto;
 }
 
@@ -925,7 +962,7 @@ body.journal-open {
   }
 
   .hud-quest { left: 0.5rem; }
-  .hud-gems { right: 0.5rem; }
+  .hud-right { top: 0.5rem; right: 0.5rem; }
 
   .quest-list {
     display: none;
